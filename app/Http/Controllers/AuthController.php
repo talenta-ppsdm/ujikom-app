@@ -31,7 +31,6 @@ class AuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
             $user = Auth::user();
@@ -40,8 +39,12 @@ class AuthController extends Controller
                 return redirect()->route('admin.dashboard');
             }elseif ($user->role == RoleUserEnum::PESERTA->value) {
                 return redirect()->route('peserta.dashboard-peserta.index');
+            }elseif ($user->role == RoleUserEnum::PENGUJI->value) {
+                return redirect()->route('penguji.dashboard-penguji.index');
+            }elseif ($user->role == RoleUserEnum::TIMEKEEPER->value) {
+                return redirect()->route('timekeeper.dashboard-timekeeper.index');
             }else {
-                return redirect()->intended('/dashboard-penguji');
+                return redirect()->intended('/');
             }
         }
 

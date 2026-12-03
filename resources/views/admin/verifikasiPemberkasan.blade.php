@@ -6,7 +6,7 @@
 <div class="page-header">
     <div>
       <h1 class="page-title">Data Pemberkasan Peserta</h1>
-      <p class="page-subtitle">Rekapitulasi berkas pendaftaran peserta.</p>
+      <p class="page-subtitle">Rincian berkas pendaftaran peserta.</p>
     </div>
 
     <div class="row">

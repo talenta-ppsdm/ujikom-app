@@ -42,4 +42,9 @@ class JadwalWawancaraRepository extends BaseRepository
     {
         return $this->model->where('peserta_id', $idPeserta);
     }
+
+    public function getByPenguji(int $idPenguji)
+    {
+        return $this->model->where('penguji_id', $idPenguji);
+    }
 }

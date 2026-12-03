@@ -6,6 +6,7 @@ use App\Enums\RoleUserEnum;
 use App\Models\Admin;
 use App\Models\Penguji;
 use App\Models\Peserta;
+use App\Models\Timekeeper;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -77,7 +78,7 @@ class UserSeeder extends Seeder
                 'nip'   => '198706092025063857'
             ],[
                 'name'     => 'Andra Zulfi, S.T., M.PWK.',
-                'password' => Hash::make('Penguji123'),
+                'password' => Hash::make('pengujiJFPKP'),
                 'email' => 'andraZ@pkp.go.id',
                 'role'     => RoleUserEnum::PENGUJI->value,
             ]
@@ -97,6 +98,32 @@ class UserSeeder extends Seeder
                 'email'             => 'andraZ@pkp.go.id',
                 'bidang_keahlian'   => 'Pembiayaan perumahan',
                 'user_id'           => $penguji->id,
+            ]
+        );
+
+        // User as timekeeper
+        $timekeeper = User::updateOrCreate(
+            [
+                'nip'   => '200008092025062015'
+            ],[
+                'name'     => 'Adeena Orlin, S.T.',
+                'password' => Hash::make('Timekeeper123'),
+                'email' => 'adeena@pkp.go.id',
+                'role'     => RoleUserEnum::TIMEKEEPER->value,
+            ]
+        );
+
+        Timekeeper::updateOrCreate(
+            [
+                'nip' => '200008092025062015', 
+            ],
+            [
+                'nama'              => 'Adeena Orlin, S.T.',
+                'unit'              => 'Pusat Pengembangan Sumber Daya Manusia',
+                'instansi'          => 'Kementerian Perumahan dan Kawasan Permukiman',
+                'telepon'           => '081318676543',
+                'email'             => 'adeena@pkp.go.id',
+                'user_id'           => $timekeeper->id,
             ]
         );
     }

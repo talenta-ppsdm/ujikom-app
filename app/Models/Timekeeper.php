@@ -3,10 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Timekeeper extends Model
 {
-    protected $table = 'admin';
+    use SoftDeletes;
+    
+    protected $table = 'timekeeper';
 
     protected $fillable = [
         'nip',

@@ -7704,3 +7704,235 @@ span.flatpickr-weekday {
         flex-basis: 46px;
     }
 }
+
+/* Interview competency assessment */
+.interview-assessment {
+    padding: 1.5rem;
+}
+
+.ui-card[aria-label="Data peserta"] .small,
+.ui-card[aria-label="Data peserta"] .fw-semibold {
+    font-size: 1rem;
+}
+
+.ui-card[aria-label="Data peserta"] h2 {
+    font-size: 1.35rem;
+}
+
+.interview-assessment-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.interview-assessment-heading h2 {
+    font-size: 1.5rem;
+}
+
+.interview-assessment-heading p {
+    font-size: 1rem;
+}
+
+.interview-assessment-section {
+    padding: 1.25rem 0;
+    border-top: 1px solid #e3e9f2;
+}
+
+.interview-section-title {
+    margin: 0 0 0.35rem;
+    color: var(--text-main);
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.interview-section-help {
+    margin: 0 0 0.85rem;
+    color: var(--text-muted-green);
+    font-size: 1rem;
+}
+
+.competency-aspect-list,
+.competency-level-list {
+    display: grid;
+    gap: 0.55rem;
+}
+
+.competency-aspect-option,
+.competency-level-option {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid #dfe5ec;
+    border-radius: 0.75rem;
+    background: #fff;
+    color: var(--text-main);
+    text-align: left;
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.competency-aspect-option:hover,
+.competency-level-option:hover {
+    border-color: var(--brand-forest-medium);
+}
+
+.competency-aspect-option:focus-visible,
+.competency-level-option:focus-visible {
+    outline: 0;
+    box-shadow: 0 0 0 3px rgba(18, 59, 109, 0.14);
+}
+
+.competency-aspect-option.is-selected,
+.competency-level-option.is-selected {
+    border-color: var(--brand-forest-medium);
+    background: rgba(18, 59, 109, 0.06);
+}
+
+.competency-option-number {
+    display: inline-flex;
+    width: 1.8rem;
+    height: 1.8rem;
+    flex: 0 0 1.8rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    background: #edf1f4;
+    color: #64748b;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.is-selected > .competency-option-number {
+    background: var(--brand-forest-medium);
+    color: #fff;
+}
+
+.competency-option-copy,
+.competency-level-copy {
+    display: grid;
+    min-width: 0;
+    gap: 0.15rem;
+}
+
+.competency-option-name {
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.competency-option-status,
+.competency-level-description {
+    color: var(--text-muted-green);
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+.competency-option-arrow {
+    margin-left: auto;
+    color: #94a3b8;
+}
+
+.selected-competency-summary {
+    padding: 1rem 0 1.15rem;
+}
+
+.selected-competency-summary h3 {
+    margin: 0.45rem 0 0.25rem;
+    color: var(--text-main);
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.selected-competency-summary p {
+    margin: 0;
+    color: var(--text-muted-green);
+    font-size: 1rem;
+}
+
+.competency-level-option {
+    min-height: 3.25rem;
+}
+
+.competency-level-name {
+    color: var(--text-main);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.competency-level-selected-label {
+    display: none;
+    margin-left: auto;
+    color: var(--sys-green);
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.competency-level-option.is-selected .competency-level-selected-label {
+    display: inline;
+}
+
+.competency-evidence {
+    min-height: 7.5rem;
+    resize: vertical;
+}
+
+.competency-aspect-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.25rem 0 0.75rem;
+}
+
+.competency-aspect-navigation .btn-custom:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.competency-aspect-counter {
+    color: var(--text-muted-green);
+    font-size: 1rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+#assessment-save-status {
+    font-size: 1rem;
+}
+
+.interview-assessment-actions {
+    display: grid;
+    justify-items: start;
+    gap: 0.55rem;
+    padding-top: 0.75rem;
+}
+
+@media (max-width: 575.98px) {
+    .interview-assessment {
+        padding: 1.15rem;
+    }
+
+    .competency-aspect-option,
+    .competency-level-option {
+        gap: 0.55rem;
+        padding: 0.65rem;
+    }
+
+    .competency-aspect-navigation {
+        gap: 0.35rem;
+    }
+
+    .competency-aspect-navigation .btn-custom {
+        gap: 0.3rem;
+        padding: 0.35rem 0.55rem;
+    }
+
+    .interview-assessment-actions,
+    .interview-assessment-actions .btn-custom {
+        width: 100%;
+    }
+}

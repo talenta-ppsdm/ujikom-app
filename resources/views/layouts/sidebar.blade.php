@@ -7,10 +7,21 @@
 
     <!-- Navigation Menu -->
     <div class="flex-grow-1 overflow-y-auto">
-      <!-- Group: Menu -->
+      @php
+        $role = auth()->user()?->role;
+        $isAdmin = $role === \App\Enums\RoleUserEnum::ADMIN->value;
+        $isPenguji = $role === \App\Enums\RoleUserEnum::PENGUJI->value;
+        $isTimekeeper = $role === \App\Enums\RoleUserEnum::TIMEKEEPER->value; 
+      
+        $jadwalMenuActive = request()->routeIs('admin.jadwal-ujian.*', 'admin.jadwal-cbt.*', 'admin.jadwal-wawancara.*');
+      @endphp
+
       <div class="sidebar-menu-section">
         <div class="sidebar-menu-title">Menu Utama</div>
         <ul class="sidebar-menu-list">
+          <!-- ADMIN -->
+          @if ($isAdmin)
+          <!-- Dashboard -->
           <li class="sidebar-menu-item">
             <a href="{{ route('admin.dashboard') }}" 
               class="sidebar-menu-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" 
@@ -21,6 +32,7 @@
             </a>
           </li>
 
+          <!-- Peserta -->
           <li class="sidebar-menu-item">
             <a href="{{ route('admin.peserta.index') }}" 
               class="sidebar-menu-link {{ request()->routeIs('admin.peserta.index') ? 'active' : '' }}" 
@@ -31,7 +43,7 @@
             </a>
           </li>
 
-          @php($jadwalMenuActive = request()->routeIs('jadwal-ujian.*', 'jadwal-cbt.*', 'jadwal-wawancara.*'))
+          <!-- Jadwal -->
           <li class="sidebar-menu-item">
             <button type="button"
               class="sidebar-menu-link sidebar-menu-toggle {{ $jadwalMenuActive ? 'active' : '' }}"
@@ -69,6 +81,7 @@
             </ul>
           </li>
 
+          <!-- Verifikasi Berkas -->
           <li class="sidebar-menu-item">
             <a href="{{ route('admin.verifikasi-pemberkasan.index') }}" 
               class="sidebar-menu-link {{ request()->routeIs('admin.verifikasi-pemberkasan.index') ? 'active' : '' }}" 
@@ -79,6 +92,7 @@
             </a>
           </li>
 
+          <!-- Penguji Teknis -->
           <li class="sidebar-menu-item">
             <a href="{{ route('admin.penguji.index') }}" 
               class="sidebar-menu-link {{ request()->routeIs('admin.penguji.index') ? 'active' : '' }}" 
@@ -89,6 +103,7 @@
             </a>
           </li>
 
+          <!-- Bank Soal -->
           <li class="sidebar-menu-item">
             <a href="{{ route('admin.banksoal.index') }}" 
               class="sidebar-menu-link {{ request()->routeIs('admin.bank-soal.index') ? 'active' : '' }}" 
@@ -99,6 +114,7 @@
             </a>
           </li>
 
+          <!-- Pengumuman -->
           <li class="sidebar-menu-item">
             <a href="{{ route('admin.pengumuman.index') }}" 
               class="sidebar-menu-link {{ request()->routeIs('admin.pengumuman.index') ? 'active' : '' }}" 
@@ -109,6 +125,7 @@
             </a>
           </li>
 
+          <!-- Timekeeper -->
           <li class="sidebar-menu-item">
             <a href="{{ route('admin.timekeeper.index') }}" 
               class="sidebar-menu-link {{ request()->routeIs('admin.timekeeper.index') ? 'active' : '' }}" 
@@ -118,6 +135,28 @@
               <span>Timekeeper</span>
             </a>
           </li>
+          @elseif($isPenguji)
+          <!-- PENGUJI -->
+          <li class="sidebar-menu-item">
+            <a href="{{ route('penguji.dashboard-penguji.index') }}" 
+              class="sidebar-menu-link {{ request()->routeIs('penguji.dashboard') ? 'active' : '' }}" 
+              id="menu-dashboard" 
+              title="Dashboard">
+              <i class="bi bi-speedometer2"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+
+          <li class="sidebar-menu-item">
+            <a href="{{ route('penguji.jadwal-wawancara.index') }}" 
+              class="sidebar-menu-link {{ request()->routeIs('penguji.jadwal-wawancara.index') ? 'active' : '' }}" 
+              id="menu-jadwal-wawancara" 
+              title="Jadwal Wawancara">
+              <i class="bi bi-calendar-event"></i>
+              <span>Jadwal Wawancara</span>
+            </a>
+          </li>
+          @endif
         </ul>
       </div>
     </div>

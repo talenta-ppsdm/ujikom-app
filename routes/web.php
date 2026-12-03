@@ -16,7 +16,10 @@ use App\Http\Controllers\PesertaProfilController;
 use App\Http\Controllers\PesertaPemberkasanController;
 use App\Http\Controllers\VerifikasiPemberkasanController;
 use App\Http\Controllers\DashboardAdminController;
+use App\Http\Controllers\DashboardPengujiController;
+use App\Http\Controllers\DashboardTimekeeperController;
 use App\Http\Controllers\JadwalWawancaraController;
+use App\Http\Controllers\JadwalWawancaraPengujiController;
 use App\Http\Controllers\TimekeeperController;
 use Illuminate\Support\Facades\Route;
 
@@ -83,6 +86,9 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function(){
     Route::put('/verifikasi-pemberkasan/{id}', [VerifikasiPemberkasanController::class, 'update'])->name('verifikasi-pemberkasan.update');
 
     Route::get('/timekeeper', [TimekeeperController::class, 'index'])->name('timekeeper.index');
+    Route::post('/timekeeper', [TimekeeperController::class, 'store'])->name('timekeeper.store');
+    Route::put('/timekeeper/{id}', [TimekeeperController::class, 'update'])->name('timekeeper.update');
+    Route::delete('/timekeeper/{id}', [TimekeeperController::class, 'destroy'])->name('timekeeper.destroy');
 
 });
 
@@ -105,5 +111,20 @@ Route::middleware('auth')->prefix('peserta')->name('peserta.')->group(function()
     Route::post('/ujian/simpan', [UjianController::class, 'saveAnswer'])->name('ujian.saveAnswer');
     Route::post('/ujian/selesai', [UjianController::class, 'finish'])->name('ujian.finish');
     Route::get('/ujian/{id}/hasil', [UjianController::class, 'result'])->name('ujian.result');
+
+});
+
+Route::middleware('auth')->prefix('penguji')->name('penguji.')->group(function(){
+    Route::get('/beranda', [DashboardPengujiController::class, 'index'])->name('dashboard-penguji.index');
+    
+    Route::get('/jadwal-wawancara', [JadwalWawancaraPengujiController::class, 'index'])->name('jadwal-wawancara.index');
+    Route::get('/jadwal-wawancara/{id}', [JadwalWawancaraPengujiController::class, 'edit'])->name('jadwal-wawancara.edit');
+    Route::post('/jadwal-wawancara/{id}/penilaian', [JadwalWawancaraPengujiController::class, 'saveAssessment'])->name('jadwal-wawancara.assessment.store');
+    Route::post('/jadwal-wawancara/{id}/kesimpulan', [JadwalWawancaraPengujiController::class, 'saveConclusion'])->name('jadwal-wawancara.conclusion.store');
+});
+
+Route::middleware('auth')->prefix('timekeeper')->name('timekeeper.')->group(function(){
+    Route::get('/beranda', [DashboardTimekeeperController::class, 'index'])->name('dashboard-timekeeper.index');
+
 
 });

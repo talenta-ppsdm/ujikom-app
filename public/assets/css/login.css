@@ -360,12 +360,11 @@ body.login-page {
   white-space: nowrap;
 }
 
-.demo-admin {
+.demo-admin,
+.demo-participant,
+.demo-penguji,
+.demo-timekeeper {
   color: #3545bb;
-}
-
-.demo-participant {
-  color: #21835c;
 }
 
 .login-register-prompt {

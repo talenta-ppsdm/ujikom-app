@@ -29,7 +29,7 @@
           <div class="alert-custom-content">{{ session('error') }}</div>
         </div>
       @endif
-
+      
       <form class="login-form" action="{{ url('/login') }}" method="POST">
         @csrf
         <div class="form-field">
@@ -72,6 +72,14 @@
         <button class="demo-account demo-participant" type="button" data-demo-email="puteri@pkp.go.id" data-demo-password="Peserta2026">
           <strong>PESERTA</strong>
           <span>puteri@pkp.go.id</span>
+        </button>
+        <button class="demo-account demo-penguji" type="button" data-demo-email="andraZ@pkp.go.id" data-demo-password="pengujiJFPKP">
+          <strong>PENGUJI</strong>
+          <span>andraZ@pkp.go.id</span>
+        </button>
+        <button class="demo-account demo-timekeeper" type="button" data-demo-email="adeena@pkp.go.id" data-demo-password="Timekeeper123">
+          <strong>TIMEKEEPER</strong>
+          <span>adeena@pkp.go.id</span>
         </button>
       </div>
       <p class="login-register-prompt">

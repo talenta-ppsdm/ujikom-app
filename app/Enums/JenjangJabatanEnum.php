@@ -20,6 +20,21 @@ enum JenjangJabatanEnum: string
         };
     }
 
+    public function level(): int
+    {
+        return match ($this) {
+            self::AHLI_PERTAMA  => 1,
+            self::AHLI_MUDA     => 2,
+            self::AHLI_MADYA    => 3,
+            self::AHLI_UTAMA    => 4,
+        };
+    }
+
+    public static function levelFromValue(string $value): ?int
+    {
+        return self::tryFrom($value)?->level();
+    }
+
     public static function options(): array
     {
         $options = [];
