@@ -7714,6 +7714,77 @@ span.flatpickr-weekday {
     border-radius: 2rem;
 }
 
+.interview-conclusion-status {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1rem 1.15rem;
+    border: 1px solid;
+    border-radius: 1.25rem;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.interview-conclusion-status.is-pending {
+    border-color: #cbd5e1;
+    background: #f8fafc;
+    color: #475569;
+}
+
+.interview-conclusion-status.is-passed {
+    border-color: #86efac;
+    background: #f0fdf4;
+    color: #166534;
+}
+
+.interview-conclusion-status.is-failed {
+    border-color: #fca5a5;
+    background: #fef2f2;
+    color: #991b1b;
+}
+
+.interview-conclusion-status-icon {
+    display: inline-flex;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: 0 0 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: currentColor;
+    color: inherit;
+}
+
+.interview-conclusion-status-icon i {
+    color: #fff;
+    font-size: 1.25rem;
+}
+
+.interview-conclusion-status-copy {
+    display: grid;
+    gap: 0.25rem;
+}
+
+.interview-conclusion-eyebrow {
+    color: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.interview-conclusion-result {
+    color: inherit;
+    font-size: 1.5rem;
+    line-height: 1.2;
+}
+
+.interview-conclusion-description {
+    margin: 0.15rem 0 0;
+    color: inherit;
+    font-size: 0.95rem;
+    opacity: 0.9;
+}
+
 .ui-card[aria-label="Data peserta"] .small,
 .ui-card[aria-label="Data peserta"] .fw-semibold {
     font-size: 1rem;
@@ -7732,7 +7803,7 @@ span.flatpickr-weekday {
 }
 
 .interview-assessment-heading h2 {
-    font-size: 1.5rem;
+    font-size: 1.75rem;
 }
 
 .interview-assessment-heading p {

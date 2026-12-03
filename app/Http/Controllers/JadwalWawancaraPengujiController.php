@@ -92,10 +92,19 @@ class JadwalWawancaraPengujiController extends Controller
             ->count();
         $allAssessmentsSaved = $aspekKompetensi->isNotEmpty()
             && $savedAssessmentsCount === $aspekKompetensi->count();
+        $targetJenjang = JenjangJabatanEnum::tryFrom(
+            strtolower(trim((string) $pemberkasan->tujuan_jenjang))
+        );
+        $targetLevel = $targetJenjang?->level();
+        $targetJenjangLabel = $targetJenjang?->label()
+            ?? (filled($pemberkasan->tujuan_jenjang) ? ucwords($pemberkasan->tujuan_jenjang) : 'Tidak diketahui');
+        $assessmentLevels = $savedAssessments->pluck('level')->all();
+        $qualifiedAspectCount = $targetJenjang?->qualifiedAspectCount($assessmentLevels) ?? 0;
+        $kesimpulan = $allAssessmentsSaved && $targetJenjang
+            ? ($targetJenjang->meetsPassingThreshold($assessmentLevels) ? 'Lulus' : 'Tidak Lulus')
+            : null;
         $aspekTerpilih = 0;
         $levelTerpilih = null;
-        $kesimpulan = $hasilWawancara?->kesimpulan;
-        $keterangan = $hasilWawancara?->keterangan;
         $saranPengembangan = $hasilWawancara?->saran_pengembangan;
 
         return view('penguji.detailJadwalWawancara', compact([
@@ -110,7 +119,9 @@ class JadwalWawancaraPengujiController extends Controller
             'savedAssessmentsCount',
             'allAssessmentsSaved',
             'kesimpulan',
-            'keterangan',
+            'targetLevel',
+            'targetJenjangLabel',
+            'qualifiedAspectCount',
             'saranPengembangan',
         ]));
     }
@@ -133,19 +144,27 @@ class JadwalWawancaraPengujiController extends Controller
             ],
             'uraian_evidence' => ['required', 'string', 'max:10000'],
         ]);
-        
-        DB::transaction(function () use ($jadwalWawancara, $validated) {
-            // Handling syarat
-            $pemberkasan = $this->pemberkasanRepository->getByPesertaAndScheduleWithStatus(
-                $jadwalWawancara->peserta_id,
-                $jadwalWawancara->jadwal_ujian_id,
-                StatusPemberkasanEnum::SUBMIT_PORTOFOLIO->value
-            );
-            $jenjangTujuan = $pemberkasan->tujuan_jenjang;
-            
-            // Handling gap
-            $levelSyarat = JenjangJabatanEnum::levelFromValue(strtolower($jenjangTujuan));
-            $gap = $levelSyarat !== null ? $levelSyarat - $validated['level'] : null;
+
+        $pemberkasan = $this->pemberkasanRepository->getByPesertaAndScheduleWithStatus(
+            $jadwalWawancara->peserta_id,
+            $jadwalWawancara->jadwal_ujian_id,
+            StatusPemberkasanEnum::SUBMIT_PORTOFOLIO->value
+        );
+        $targetJenjang = JenjangJabatanEnum::tryFrom(
+            strtolower(trim((string) $pemberkasan?->tujuan_jenjang))
+        );
+
+        if (!$pemberkasan || !$targetJenjang) {
+            return response()->json([
+                'message' => 'Jenjang tujuan peserta tidak dikenali. Periksa data pemberkasan terlebih dahulu.',
+            ], 422);
+        }
+
+        $requiredAspectIds = $this->kompetensiTeknisRepository->all()->pluck('id');
+        $levelSyarat = $targetJenjang->level();
+
+        $assessmentResult = DB::transaction(function () use ($jadwalWawancara, $validated, $requiredAspectIds, $targetJenjang, $levelSyarat) {
+            $gap = $levelSyarat - $validated['level'];
 
             $hasilWawancara = $this->hasilWawancaraRepository
                 ->firstOrCreateDraft($jadwalWawancara->id);
@@ -157,17 +176,59 @@ class JadwalWawancaraPengujiController extends Controller
                 ],
                 [
                     'uraian_evidence' => $validated['uraian_evidence'],
-                    'syarat' => $levelSyarat !== null ? (string) $levelSyarat : null,
+                    'syarat' => (string) $levelSyarat,
                     'hasil_asessment' => (string) $validated['level'],
-                    'gap' => $gap !== null ? (string) $gap : null,
+                    'gap' => (string) $gap,
                 ]
             );
+
+            $assessmentDetails = $hasilWawancara->details()
+                ->whereIn('kompetensi_teknis_id', $requiredAspectIds)
+                ->get();
+            $allAssessmentsSaved = $requiredAspectIds->isNotEmpty()
+                && $requiredAspectIds->diff($assessmentDetails->pluck('kompetensi_teknis_id'))->isEmpty();
+            $assessmentLevels = $assessmentDetails->pluck('hasil_asessment')->all();
+            $qualifiedAspectCount = $targetJenjang->qualifiedAspectCount($assessmentLevels);
+
+            if ($allAssessmentsSaved) {
+                $kesimpulan = $targetJenjang->meetsPassingThreshold($assessmentLevels)
+                    ? 'Lulus'
+                    : 'Tidak Lulus';
+                $keterangan = sprintf(
+                    '%d dari %d aspek mencapai minimal level %d untuk %s.',
+                    $qualifiedAspectCount,
+                    $requiredAspectIds->count(),
+                    $levelSyarat,
+                    $targetJenjang->label()
+                );
+            } else {
+                $kesimpulan = 'Dalam Proses';
+                $keterangan = 'Penilaian wawancara sedang berlangsung.';
+            }
+
+            $hasilWawancara->update([
+                'kesimpulan' => $kesimpulan,
+                'keterangan' => $keterangan,
+            ]);
+
+            return [
+                'all_saved' => $allAssessmentsSaved,
+                'saved_count' => $assessmentDetails->pluck('kompetensi_teknis_id')->unique()->count(),
+                'total_aspects' => $requiredAspectIds->count(),
+                'qualified_aspect_count' => $qualifiedAspectCount,
+                'target_level' => $levelSyarat,
+                'target_jenjang' => $targetJenjang->label(),
+                'conclusion' => $allAssessmentsSaved ? $kesimpulan : null,
+            ];
         });
 
-        return response()->json(['message' => 'Penilaian aspek berhasil disimpan.']);
+        return response()->json([
+            'message' => 'Penilaian aspek berhasil disimpan.',
+            'assessment' => $assessmentResult,
+        ]);
     }
 
-    public function saveConclusion(Request $request, string $encryptedWawancaraId)
+    public function saveSuggestion(Request $request, string $encryptedWawancaraId)
     {
         $jadwalWawancaraId = Crypt::decrypt($encryptedWawancaraId);
         $jadwalWawancara = $this->jadwalWawancaraRepository->find($jadwalWawancaraId);
@@ -176,8 +237,6 @@ class JadwalWawancaraPengujiController extends Controller
         abort_unless($penguji && (int) $jadwalWawancara->penguji_id === (int) $penguji->id, 403);
 
         $validated = $request->validate([
-            'kesimpulan' => ['required', Rule::in(['Lulus', 'Tidak Lulus'])],
-            'keterangan' => ['required', 'string', 'max:255'],
             'saran_pengembangan' => ['nullable', 'string', 'max:10000'],
         ]);
 
@@ -190,7 +249,7 @@ class JadwalWawancaraPengujiController extends Controller
 
         if ($requiredAspectIds->isEmpty() || $requiredAspectIds->diff($savedAspectIds)->isNotEmpty()) {
             return response()->json([
-                'message' => 'Simpan penilaian untuk seluruh aspek kompetensi sebelum mengisi kesimpulan.',
+                'message' => 'Simpan penilaian untuk seluruh aspek kompetensi sebelum mengisi saran pengembangan.',
             ], 422);
         }
 
@@ -198,15 +257,13 @@ class JadwalWawancaraPengujiController extends Controller
             $hasilWawancara = $this->hasilWawancaraRepository
                 ->firstOrCreateDraft($jadwalWawancara->id);
             $hasilWawancara->update([
-                'kesimpulan' => $validated['kesimpulan'],
-                'keterangan' => $validated['keterangan'],
                 'saran_pengembangan' => filled($validated['saran_pengembangan'] ?? null)
                     ? trim($validated['saran_pengembangan'])
                     : null,
             ]);
         });
 
-        return response()->json(['message' => 'Kesimpulan wawancara berhasil disimpan.']);
+        return response()->json(['message' => 'Saran pengembangan berhasil disimpan.']);
     }
 
 }

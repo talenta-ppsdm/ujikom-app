@@ -9,7 +9,7 @@
             <i class="bi bi-arrow-left" aria-hidden="true"></i> Kembali
         </a>
       <h1 class="page-title">Detail Hasil Wawancara</h1>
-      <p class="page-subtitle">Selesaikan penilaian setiap aspek, lalu tetapkan kesimpulan wawancara.</p>
+      <p class="page-subtitle">Selesaikan penilaian setiap aspek untuk menampilkan kesimpulan wawancara otomatis.</p>
     </div>
 
     <div class="row">
@@ -131,7 +131,7 @@
     <section class="ui-card mb-4 interview-assessment" aria-labelledby="assessment-title">
         <div class="interview-assessment-heading">
             <div>
-                <h2 class="h5 mb-1" id="assessment-title">Lembar Penilaian</h2>
+                <h2 class="mb-1" id="assessment-title">Lembar Penilaian</h2>
                 <p class="small text-muted mb-0">Pilih aspek kompetensi untuk mulai memberikan penilaian.</p>
             </div>
         </div>
@@ -243,105 +243,68 @@
     <section class="ui-card interview-assessment interview-conclusion-card mb-4" aria-labelledby="interview-conclusion-title">
         <div class="interview-assessment-heading">
             <div>
-                <h2 class="h5 mb-1" id="interview-conclusion-title">Kesimpulan Wawancara</h2>
-                <p class="small text-muted mb-0">Tentukan hasil akhir dan catat alasan penilaian. Saran pengembangan boleh dikosongkan.</p>
+                <h2 class="mb-1" id="interview-conclusion-title">Kesimpulan Wawancara</h2>
+                <p class="small text-muted mb-0">Hasil ditentukan otomatis dari jenjang tujuan dan nilai seluruh aspek kompetensi.</p>
             </div>
         </div>
 
-        <p class="small text-muted" id="assessment-completion-status" role="status" aria-live="polite">
-            @if ($allAssessmentsSaved)
-                Seluruh aspek kompetensi sudah tersimpan. Silakan lanjutkan.
-            @else
-                {{ $savedAssessmentsCount }} dari {{ $aspekKompetensi->count() }} aspek tersimpan. Selesaikan dan simpan semua aspek untuk membuka bagian ini.
-            @endif
-        </p>
+        <div
+            class="interview-conclusion-status {{ $kesimpulan === 'Lulus' ? 'is-passed' : ($kesimpulan === 'Tidak Lulus' ? 'is-failed' : 'is-pending') }}"
+            id="assessment-conclusion-status"
+            role="status"
+            aria-live="polite"
+        >
+            <span class="interview-conclusion-status-icon" aria-hidden="true">
+                <i class="bi {{ $kesimpulan === 'Lulus' ? 'bi-check-lg' : ($kesimpulan === 'Tidak Lulus' ? 'bi-x-lg' : 'bi-hourglass-split') }}" id="assessment-conclusion-icon"></i>
+            </span>
+            <div class="interview-conclusion-status-copy">
+                <span class="interview-conclusion-eyebrow">Hasil wawancara</span>
+                <strong class="interview-conclusion-result" id="assessment-conclusion-result">
+                    {{ $kesimpulan ?? ($targetLevel === null ? 'Belum dapat ditentukan' : 'Menunggu penilaian') }}
+                </strong>
+                <p class="interview-conclusion-description" id="assessment-conclusion-description">
+                @if ($targetLevel === null)
+                    Jenjang tujuan tidak dikenali. Periksa data pemberkasan peserta.
+                @elseif (!$allAssessmentsSaved)
+                    {{ $savedAssessmentsCount }} dari {{ $aspekKompetensi->count() }} aspek tersimpan. Hasil akan ditentukan setelah seluruh aspek dinilai.
+                @else
+                    {{ $qualifiedAspectCount }} dari {{ $aspekKompetensi->count() }} aspek mencapai minimal level {{ $targetLevel }} untuk {{ $targetJenjangLabel }}. Peserta lulus jika minimal {{ \App\Enums\JenjangJabatanEnum::MINIMUM_QUALIFIED_ASPECTS }} aspek memenuhi level.
+                @endif
+                </p>
+            </div>
+        </div>
 
         <form
-            id="conclusion-form"
-            action="{{ route('penguji.jadwal-wawancara.conclusion.store', Crypt::encrypt($jadwalWawancara->id)) }}"
+            id="suggestion-form"
+            action="{{ route('penguji.jadwal-wawancara.suggestion.store', Crypt::encrypt($jadwalWawancara->id)) }}"
         >
             @csrf
-            <fieldset id="conclusion-fields" class="border-0 p-0 m-0" @disabled(!$allAssessmentsSaved)>
-                <div class="interview-assessment-section">
-                    <fieldset class="border-0 p-0 m-0">
-                        <legend class="interview-section-title">Hasil wawancara <span class="text-danger">*</span></legend>
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <input
-                                    class="btn-check"
-                                    type="radio"
-                                    name="kesimpulan"
-                                    id="conclusion-pass"
-                                    value="Lulus"
-                                    {{ $kesimpulan === 'Lulus' ? 'checked' : '' }}
-                                    required
-                                >
-                                <label class="btn btn-outline-success w-100 h-100 text-start p-3" for="conclusion-pass">
-                                    <span class="fw-semibold d-block">Lulus</span>
-                                    <span class="small">Peserta memenuhi kompetensi yang dipersyaratkan.</span>
-                                </label>
-                            </div>
-                            <div class="col-md-6">
-                                <input
-                                    class="btn-check"
-                                    type="radio"
-                                    name="kesimpulan"
-                                    id="conclusion-fail"
-                                    value="Tidak Lulus"
-                                    {{ $kesimpulan === 'Tidak Lulus' ? 'checked' : '' }}
-                                    required
-                                >
-                                <label class="btn btn-outline-danger w-100 h-100 text-start p-3" for="conclusion-fail">
-                                    <span class="fw-semibold d-block">Tidak Lulus</span>
-                                    <span class="small">Peserta belum memenuhi kompetensi yang dipersyaratkan.</span>
-                                </label>
-                            </div>
-                        </div>
-                    </fieldset>
-                </div>
-
-                <div class="interview-assessment-section">
-                    <label class="interview-section-title" for="conclusion-reason">
-                        Alasan kesimpulan <span class="text-danger">*</span>
-                    </label>
-                    <p class="interview-section-help">Jelaskan pertimbangan berdasarkan hasil wawancara dan penilaian aspek.</p>
-                    <textarea
-                        class="form-control-custom competency-evidence"
-                        id="conclusion-reason"
-                        name="keterangan"
-                        rows="3"
-                        maxlength="255"
-                        placeholder="Tuliskan alasan penetapan hasil wawancara..."
-                        required
-                    >{{ $keterangan !== 'Penilaian wawancara sedang berlangsung.' ? $keterangan : '' }}</textarea>
-                    <small class="text-muted">Maksimal 255 karakter.</small>
-                </div>
-
+            <fieldset id="suggestion-fields" class="border-0 p-0 m-0" @disabled(!$allAssessmentsSaved)>
                 <div class="interview-assessment-section">
                     <label class="interview-section-title" for="development-suggestions">
                         Saran pengembangan kompetensi <span class="text-muted fw-normal">(opsional)</span>
                     </label>
-                    <p class="interview-section-help">Tuliskan saran pengembangan kompetensi peserta jika diperlukan.</p>
+                    <p class="interview-section-help">Pengisian saran tidak memengaruhi hasil kelulusan peserta.</p>
                     <textarea
                         class="form-control-custom competency-evidence"
                         id="development-suggestions"
                         name="saran_pengembangan"
                         rows="4"
                         maxlength="10000"
-                        placeholder="Tuliskan saran pengembangan kompetensi..."
+                        placeholder="Tuliskan saran pengembangan kompetensi jika diperlukan..."
                     >{{ $saranPengembangan }}</textarea>
                 </div>
 
                 <div class="interview-assessment-actions">
-                    <button type="submit" class="btn-custom btn-custom-primary" id="save-conclusion">
-                        <i class="bi bi-check2-circle" aria-hidden="true"></i>
-                        Simpan Kesimpulan
+                    <button type="submit" class="btn-custom btn-custom-primary" id="save-suggestion">
+                        <i class="bi bi-floppy" aria-hidden="true"></i>
+                        Simpan Saran Pengembangan
                     </button>
-                    <p class="small text-muted mb-0" id="conclusion-save-status" role="status" aria-live="polite">
-                        @if ($kesimpulan && $kesimpulan !== 'Dalam Proses')
-                            Kesimpulan tersimpan sebelumnya. Simpan kembali jika ada perubahan.
+                    <p class="small text-muted mb-0" id="suggestion-save-status" role="status" aria-live="polite">
+                        @if (filled($saranPengembangan))
+                            Saran pengembangan tersimpan sebelumnya.
                         @else
-                            Hasil wawancara belum disimpan.
+                            Saran pengembangan belum disimpan.
                         @endif
                     </p>
                 </div>
@@ -378,16 +341,23 @@
         const saveStatus = document.getElementById('assessment-save-status');
         const responseViewer = document.getElementById('assessment-server-response');
         const responseFrame = document.getElementById('assessment-server-response-frame');
-        const conclusionFields = document.getElementById('conclusion-fields');
-        const completionStatus = document.getElementById('assessment-completion-status');
-        const conclusionForm = document.getElementById('conclusion-form');
-        const conclusionStatus = document.getElementById('conclusion-save-status');
+        const conclusionStatus = document.getElementById('assessment-conclusion-status');
+        const conclusionIcon = document.getElementById('assessment-conclusion-icon');
+        const conclusionResult = document.getElementById('assessment-conclusion-result');
+        const conclusionDescription = document.getElementById('assessment-conclusion-description');
+        const suggestionFields = document.getElementById('suggestion-fields');
+        const suggestionForm = document.getElementById('suggestion-form');
+        const suggestionStatus = document.getElementById('suggestion-save-status');
         if (
             !levelList || !evidence || !saveStatus || !responseViewer || !responseFrame
-            || !conclusionFields || !completionStatus || !conclusionForm || !conclusionStatus
+            || !conclusionStatus || !conclusionIcon || !conclusionResult || !conclusionDescription || !suggestionFields
+            || !suggestionForm || !suggestionStatus
         ) return;
 
         const savedAssessments = @json($savedAssessments);
+        const targetLevel = @json($targetLevel);
+        const targetJenjangLabel = @json($targetJenjangLabel);
+        const minimumQualifiedAspects = @json(\App\Enums\JenjangJabatanEnum::MINIMUM_QUALIFIED_ASPECTS);
         const savedAssessmentIds = new Set(
             aspects
                 .filter((aspect) => savedAssessments[aspect.id])
@@ -401,13 +371,54 @@
         );
         let selectedAspectIndex = {{ $aspekTerpilih }};
 
-        const updateConclusionAvailability = () => {
-            const completedCount = savedAssessmentIds.size;
-            const allSaved = completedCount === aspects.length;
-            conclusionFields.disabled = !allSaved;
-            completionStatus.textContent = allSaved
-                ? 'Seluruh aspek kompetensi sudah tersimpan. Silakan lanjutkan.'
-                : `${completedCount} dari ${aspects.length} aspek tersimpan. Selesaikan dan simpan semua aspek untuk membuka bagian ini.`;
+        const updateConclusionAvailability = (serverAssessment = null) => {
+            const completedCount = serverAssessment?.saved_count ?? savedAssessmentIds.size;
+            const allSaved = serverAssessment?.all_saved ?? completedCount === aspects.length;
+            suggestionFields.disabled = !allSaved;
+
+            const setConclusion = (state, result, description) => {
+                const icons = {
+                    pending: 'bi-hourglass-split',
+                    passed: 'bi-check-lg',
+                    failed: 'bi-x-lg',
+                };
+                conclusionStatus.classList.remove('is-pending', 'is-passed', 'is-failed');
+                conclusionStatus.classList.add(`is-${state}`);
+                conclusionIcon.className = `bi ${icons[state]}`;
+                conclusionResult.textContent = result;
+                conclusionDescription.textContent = description;
+            };
+
+            if (targetLevel === null) {
+                setConclusion('pending', 'Belum dapat ditentukan', 'Jenjang tujuan tidak dikenali. Periksa data pemberkasan peserta.');
+                return;
+            }
+
+            const qualifiedAspectCount = serverAssessment?.qualified_aspect_count
+                ?? aspects.reduce((count, aspect, index) => {
+                    const isSaved = savedAssessmentIds.has(Number(aspect.id));
+                    const meetsTarget = selectedLevels[index] >= targetLevel;
+                    return count + (isSaved && meetsTarget ? 1 : 0);
+                }, 0);
+            const totalAspects = serverAssessment?.total_aspects ?? aspects.length;
+
+            if (!allSaved) {
+                setConclusion(
+                    'pending',
+                    'Menunggu penilaian',
+                    `${completedCount} dari ${totalAspects} aspek tersimpan; ${qualifiedAspectCount} aspek mencapai minimal level ${targetLevel} untuk ${targetJenjangLabel}. Hasil final muncul setelah seluruh aspek dinilai.`
+                );
+                return;
+            }
+
+            const result = serverAssessment?.conclusion
+                ?? (qualifiedAspectCount >= minimumQualifiedAspects ? 'Lulus' : 'Tidak Lulus');
+            const state = result === 'Lulus' ? 'passed' : 'failed';
+            setConclusion(
+                state,
+                result,
+                `${qualifiedAspectCount} dari ${totalAspects} aspek mencapai minimal level ${targetLevel} untuk ${targetJenjangLabel}. Minimal ${minimumQualifiedAspects} aspek harus memenuhi level.`
+            );
         };
 
         const showResponse = async (response, statusElement) => {
@@ -571,6 +582,9 @@
                     if (!response.ok) {
                         throw new Error(result.message || 'Penilaian gagal disimpan.');
                     }
+                    if (!result.assessment) {
+                        throw new Error('Respons penyimpanan tidak menyertakan hasil penilaian terbaru.');
+                    }
 
                     if (
                         selectedLevels[assessmentIndex] === level
@@ -578,7 +592,7 @@
                     ) {
                         savedAssessmentIds.add(aspectId);
                     }
-                    updateConclusionAvailability();
+                    updateConclusionAvailability(result.assessment);
                     saveStatus.textContent = result.message;
                 })
                 .catch((error) => {
@@ -589,22 +603,22 @@
                 });
         });
 
-        conclusionForm.addEventListener('submit', (event) => {
+        suggestionForm.addEventListener('submit', (event) => {
             event.preventDefault();
             if (savedAssessmentIds.size !== aspects.length) {
                 updateConclusionAvailability();
                 return;
             }
 
-            const button = document.getElementById('save-conclusion');
-            const token = conclusionForm.querySelector('input[name="_token"]').value;
+            const button = document.getElementById('save-suggestion');
+            const token = suggestionForm.querySelector('input[name="_token"]').value;
             button.disabled = true;
-            conclusionStatus.textContent = 'Menyimpan kesimpulan...';
+            suggestionStatus.textContent = 'Menyimpan saran pengembangan...';
             responseViewer.hidden = true;
             responseViewer.open = false;
             responseFrame.srcdoc = '';
 
-            fetch(conclusionForm.action, {
+            fetch(suggestionForm.action, {
                 method: 'POST',
                 headers: {
                     'Accept': 'application/json',
@@ -612,33 +626,31 @@
                     'X-CSRF-TOKEN': token,
                 },
                 body: JSON.stringify({
-                    kesimpulan: conclusionForm.querySelector('input[name="kesimpulan"]:checked')?.value,
-                    keterangan: document.getElementById('conclusion-reason').value.trim(),
                     saran_pengembangan: document.getElementById('development-suggestions').value.trim(),
                 }),
             })
                 .then(async (response) => {
-                    const result = await showResponse(response, conclusionStatus);
+                    const result = await showResponse(response, suggestionStatus);
                     if (!result) return;
                     if (!response.ok) {
-                        throw new Error(result.message || 'Kesimpulan gagal disimpan.');
+                        throw new Error(result.message || 'Saran pengembangan gagal disimpan.');
                     }
 
-                    conclusionStatus.textContent = result.message;
+                    suggestionStatus.textContent = result.message;
                 })
                 .catch((error) => {
-                    conclusionStatus.textContent = error.message || 'Terjadi kesalahan saat menyimpan kesimpulan.';
+                    suggestionStatus.textContent = error.message || 'Terjadi kesalahan saat menyimpan saran pengembangan.';
                 })
                 .finally(() => {
                     button.disabled = false;
                 });
         });
 
-        conclusionForm.addEventListener('input', () => {
-            conclusionStatus.textContent = 'Ada perubahan yang belum disimpan.';
+        suggestionForm.addEventListener('input', () => {
+            suggestionStatus.textContent = 'Ada perubahan yang belum disimpan.';
         });
-        conclusionForm.addEventListener('change', () => {
-            conclusionStatus.textContent = 'Ada perubahan yang belum disimpan.';
+        suggestionForm.addEventListener('change', () => {
+            suggestionStatus.textContent = 'Ada perubahan yang belum disimpan.';
         });
     })();
 </script>
