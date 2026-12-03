@@ -96,9 +96,7 @@ class JadwalWawancaraPengujiController extends Controller
         $levelTerpilih = null;
         $kesimpulan = $hasilWawancara?->kesimpulan;
         $keterangan = $hasilWawancara?->keterangan;
-        $saranPengembangan = $hasilWawancara
-            ? $hasilWawancara->saranPengembangan->pluck('saran')->all()
-            : [];
+        $saranPengembangan = $hasilWawancara?->saran_pengembangan;
 
         return view('penguji.detailJadwalWawancara', compact([
             'jadwalWawancara',
@@ -180,8 +178,7 @@ class JadwalWawancaraPengujiController extends Controller
         $validated = $request->validate([
             'kesimpulan' => ['required', Rule::in(['Lulus', 'Tidak Lulus'])],
             'keterangan' => ['required', 'string', 'max:255'],
-            'saran_pengembangan' => ['nullable', 'array'],
-            'saran_pengembangan.*' => ['nullable', 'string', 'max:10000'],
+            'saran_pengembangan' => ['nullable', 'string', 'max:10000'],
         ]);
 
         $requiredAspectIds = $this->kompetensiTeknisRepository->all()->pluck('id');
@@ -203,26 +200,10 @@ class JadwalWawancaraPengujiController extends Controller
             $hasilWawancara->update([
                 'kesimpulan' => $validated['kesimpulan'],
                 'keterangan' => $validated['keterangan'],
+                'saran_pengembangan' => filled($validated['saran_pengembangan'] ?? null)
+                    ? trim($validated['saran_pengembangan'])
+                    : null,
             ]);
-
-            $saranMasuk = collect($validated['saran_pengembangan'] ?? [])
-                ->filter(fn ($saran) => is_string($saran) && trim($saran) !== '')
-                ->map(fn ($saran) => trim($saran))
-                ->values();
-            $saranTersimpan = $hasilWawancara->saranPengembangan()->get();
-
-            foreach ($saranMasuk as $index => $saran) {
-                $saranSebelumnya = $saranTersimpan->get($index);
-                if ($saranSebelumnya) {
-                    $saranSebelumnya->update(['saran' => $saran]);
-                } else {
-                    $hasilWawancara->saranPengembangan()->create(['saran' => $saran]);
-                }
-            }
-
-            $saranTersimpan
-                ->slice($saranMasuk->count())
-                ->each(fn ($saran) => $saran->delete());
         });
 
         return response()->json(['message' => 'Kesimpulan wawancara berhasil disimpan.']);

@@ -20,7 +20,7 @@ class HasilWawancaraRepository extends BaseRepository
     public function getByJadwalWithDetails(int $jadwalWawancaraId)
     {
         return $this->model
-            ->with(['details', 'saranPengembangan'])
+            ->with('details')
             ->where('jadwal_wawancara_id', $jadwalWawancaraId)
             ->first();
     }

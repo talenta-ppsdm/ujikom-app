@@ -10,24 +10,14 @@ class HasilWawancaraSuggestionsTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_interview_result_can_have_multiple_development_suggestions(): void
+    public function test_interview_result_stores_development_suggestion_in_its_column(): void
     {
         $hasilWawancara = HasilWawancara::create([
             'kesimpulan' => 'Lulus',
             'keterangan' => 'Memenuhi kompetensi.',
+            'saran_pengembangan' => 'Perdalam analisis kebijakan.',
         ]);
 
-        $hasilWawancara->saranPengembangan()->createMany([
-            ['saran' => 'Perdalam analisis kebijakan.'],
-            ['saran' => 'Tingkatkan keterampilan komunikasi.'],
-        ]);
-
-        $this->assertSame(
-            [
-                'Perdalam analisis kebijakan.',
-                'Tingkatkan keterampilan komunikasi.',
-            ],
-            $hasilWawancara->fresh()->saranPengembangan->pluck('saran')->all()
-        );
+        $this->assertSame('Perdalam analisis kebijakan.', $hasilWawancara->fresh()->saran_pengembangan);
     }
 }

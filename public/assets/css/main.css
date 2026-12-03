@@ -7710,6 +7710,10 @@ span.flatpickr-weekday {
     padding: 1.5rem;
 }
 
+.interview-conclusion-card {
+    border-radius: 2rem;
+}
+
 .ui-card[aria-label="Data peserta"] .small,
 .ui-card[aria-label="Data peserta"] .fw-semibold {
     font-size: 1rem;
@@ -7914,6 +7918,10 @@ span.flatpickr-weekday {
 @media (max-width: 575.98px) {
     .interview-assessment {
         padding: 1.15rem;
+    }
+
+    .interview-conclusion-card {
+        border-radius: 1.5rem;
     }
 
     .competency-aspect-option,

@@ -240,7 +240,7 @@
         @endif
     </section>
 
-    <section class="ui-card interview-assessment mb-4" aria-labelledby="interview-conclusion-title">
+    <section class="ui-card interview-assessment interview-conclusion-card mb-4" aria-labelledby="interview-conclusion-title">
         <div class="interview-assessment-heading">
             <div>
                 <h2 class="h5 mb-1" id="interview-conclusion-title">Kesimpulan Wawancara</h2>
@@ -318,45 +318,18 @@
                 </div>
 
                 <div class="interview-assessment-section">
-                    <h3 class="interview-section-title">
+                    <label class="interview-section-title" for="development-suggestions">
                         Saran pengembangan kompetensi <span class="text-muted fw-normal">(opsional)</span>
-                    </h3>
-                    <p class="interview-section-help">Tambahkan satu atau beberapa kompetensi yang disarankan untuk dikembangkan peserta.</p>
-                    <div id="development-suggestions-list">
-                        @foreach ($saranPengembangan as $index => $saran)
-                            <div class="border rounded p-3 mb-3" data-suggestion-item>
-                                <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
-                                    <label class="fw-semibold mb-0" for="development-suggestion-{{ $index }}" data-suggestion-label>
-                                        Saran {{ $index + 1 }}
-                                    </label>
-                                    <button
-                                        type="button"
-                                        class="btn btn-sm btn-outline-danger"
-                                        data-remove-suggestion
-                                        aria-label="Hapus saran {{ $index + 1 }}"
-                                    >
-                                        Hapus
-                                    </button>
-                                </div>
-                                <textarea
-                                    class="form-control-custom competency-evidence"
-                                    id="development-suggestion-{{ $index }}"
-                                    name="saran_pengembangan[]"
-                                    rows="3"
-                                    maxlength="10000"
-                                    data-suggestion-field
-                                    placeholder="Tuliskan saran pengembangan kompetensi..."
-                                >{{ $saran }}</textarea>
-                            </div>
-                        @endforeach
-                    </div>
-                    <p id="development-suggestions-empty" class="small text-muted" @if (count($saranPengembangan) > 0) hidden @endif>
-                        Belum ada saran. Bagian ini boleh dikosongkan.
-                    </p>
-                    <button type="button" class="btn-custom btn-custom-outline-primary btn-custom-sm" id="add-development-suggestion">
-                        <i class="bi bi-plus-circle" aria-hidden="true"></i>
-                        Tambah saran
-                    </button>
+                    </label>
+                    <p class="interview-section-help">Tuliskan saran pengembangan kompetensi peserta jika diperlukan.</p>
+                    <textarea
+                        class="form-control-custom competency-evidence"
+                        id="development-suggestions"
+                        name="saran_pengembangan"
+                        rows="4"
+                        maxlength="10000"
+                        placeholder="Tuliskan saran pengembangan kompetensi..."
+                    >{{ $saranPengembangan }}</textarea>
                 </div>
 
                 <div class="interview-assessment-actions">
@@ -409,13 +382,9 @@
         const completionStatus = document.getElementById('assessment-completion-status');
         const conclusionForm = document.getElementById('conclusion-form');
         const conclusionStatus = document.getElementById('conclusion-save-status');
-        const suggestionList = document.getElementById('development-suggestions-list');
-        const emptySuggestionsMessage = document.getElementById('development-suggestions-empty');
-        const addSuggestionButton = document.getElementById('add-development-suggestion');
         if (
             !levelList || !evidence || !saveStatus || !responseViewer || !responseFrame
             || !conclusionFields || !completionStatus || !conclusionForm || !conclusionStatus
-            || !suggestionList || !emptySuggestionsMessage || !addSuggestionButton
         ) return;
 
         const savedAssessments = @json($savedAssessments);
@@ -441,55 +410,6 @@
                 : `${completedCount} dari ${aspects.length} aspek tersimpan. Selesaikan dan simpan semua aspek untuk membuka bagian ini.`;
         };
 
-        const updateSuggestionLabels = () => {
-            const suggestionItems = suggestionList.querySelectorAll('[data-suggestion-item]');
-            suggestionItems.forEach((item, index) => {
-                const field = item.querySelector('[data-suggestion-field]');
-                const label = item.querySelector('[data-suggestion-label]');
-                const removeButton = item.querySelector('[data-remove-suggestion]');
-                const fieldId = `development-suggestion-${index}`;
-
-                field.id = fieldId;
-                label.htmlFor = fieldId;
-                label.textContent = `Saran ${index + 1}`;
-                removeButton.setAttribute('aria-label', `Hapus saran ${index + 1}`);
-            });
-            emptySuggestionsMessage.hidden = suggestionItems.length > 0;
-        };
-
-        const addSuggestion = () => {
-            const item = document.createElement('div');
-            item.className = 'border rounded p-3 mb-3';
-            item.dataset.suggestionItem = '';
-
-            const heading = document.createElement('div');
-            heading.className = 'd-flex justify-content-between align-items-center gap-2 mb-2';
-
-            const label = document.createElement('label');
-            label.className = 'fw-semibold mb-0';
-            label.dataset.suggestionLabel = '';
-
-            const removeButton = document.createElement('button');
-            removeButton.type = 'button';
-            removeButton.className = 'btn btn-sm btn-outline-danger';
-            removeButton.dataset.removeSuggestion = '';
-            removeButton.textContent = 'Hapus';
-            heading.append(label, removeButton);
-
-            const field = document.createElement('textarea');
-            field.className = 'form-control-custom competency-evidence';
-            field.name = 'saran_pengembangan[]';
-            field.rows = 3;
-            field.maxLength = 10000;
-            field.dataset.suggestionField = '';
-            field.placeholder = 'Tuliskan saran pengembangan kompetensi...';
-
-            item.append(heading, field);
-            suggestionList.append(item);
-            updateSuggestionLabels();
-            field.focus();
-        };
-
         const showResponse = async (response, statusElement) => {
             const contentType = response.headers.get('content-type') || '';
             if (contentType.includes('application/json')) {
@@ -512,7 +432,6 @@
         const markCurrentAssessmentUnsaved = () => {
             savedAssessmentIds.delete(Number(aspects[selectedAspectIndex].id));
             updateConclusionAvailability();
-            updateSuggestionLabels();
         };
 
         updateConclusionAvailability();
@@ -695,10 +614,7 @@
                 body: JSON.stringify({
                     kesimpulan: conclusionForm.querySelector('input[name="kesimpulan"]:checked')?.value,
                     keterangan: document.getElementById('conclusion-reason').value.trim(),
-                    saran_pengembangan: Array.from(
-                        suggestionList.querySelectorAll('[data-suggestion-field]'),
-                        (field) => field.value.trim()
-                    ).filter(Boolean),
+                    saran_pengembangan: document.getElementById('development-suggestions').value.trim(),
                 }),
             })
                 .then(async (response) => {
@@ -716,22 +632,6 @@
                 .finally(() => {
                     button.disabled = false;
                 });
-        });
-
-        addSuggestionButton.addEventListener('click', () => {
-            addSuggestion();
-            conclusionStatus.textContent = 'Ada perubahan yang belum disimpan.';
-        });
-
-        suggestionList.addEventListener('click', (event) => {
-            const removeButton = event.target instanceof Element
-                ? event.target.closest('[data-remove-suggestion]')
-                : null;
-            if (!removeButton) return;
-
-            removeButton.closest('[data-suggestion-item]').remove();
-            updateSuggestionLabels();
-            conclusionStatus.textContent = 'Ada perubahan yang belum disimpan.';
         });
 
         conclusionForm.addEventListener('input', () => {
