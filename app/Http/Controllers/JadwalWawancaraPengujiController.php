@@ -105,6 +105,13 @@ class JadwalWawancaraPengujiController extends Controller
             : null;
         $aspekTerpilih = 0;
         $levelTerpilih = null;
+        $keterangan = $hasilWawancara?->keterangan;
+        if (
+            $keterangan === 'Penilaian wawancara sedang berlangsung.'
+            || preg_match('/^\d+ dari \d+ aspek mencapai minimal level \d+ untuk .+\.$/u', (string) $keterangan)
+        ) {
+            $keterangan = '';
+        }
         $saranPengembangan = $hasilWawancara?->saran_pengembangan;
 
         return view('penguji.detailJadwalWawancara', compact([
@@ -122,6 +129,7 @@ class JadwalWawancaraPengujiController extends Controller
             'targetLevel',
             'targetJenjangLabel',
             'qualifiedAspectCount',
+            'keterangan',
             'saranPengembangan',
         ]));
     }
@@ -194,21 +202,13 @@ class JadwalWawancaraPengujiController extends Controller
                 $kesimpulan = $targetJenjang->meetsPassingThreshold($assessmentLevels)
                     ? 'Lulus'
                     : 'Tidak Lulus';
-                $keterangan = sprintf(
-                    '%d dari %d aspek mencapai minimal level %d untuk %s.',
-                    $qualifiedAspectCount,
-                    $requiredAspectIds->count(),
-                    $levelSyarat,
-                    $targetJenjang->label()
-                );
             } else {
                 $kesimpulan = 'Dalam Proses';
-                $keterangan = 'Penilaian wawancara sedang berlangsung.';
             }
 
             $hasilWawancara->update([
                 'kesimpulan' => $kesimpulan,
-                'keterangan' => $keterangan,
+                'keterangan' => '',
             ]);
 
             return [
@@ -228,7 +228,7 @@ class JadwalWawancaraPengujiController extends Controller
         ]);
     }
 
-    public function saveSuggestion(Request $request, string $encryptedWawancaraId)
+    public function saveResultDetails(Request $request, string $encryptedWawancaraId)
     {
         $jadwalWawancaraId = Crypt::decrypt($encryptedWawancaraId);
         $jadwalWawancara = $this->jadwalWawancaraRepository->find($jadwalWawancaraId);
@@ -237,6 +237,7 @@ class JadwalWawancaraPengujiController extends Controller
         abort_unless($penguji && (int) $jadwalWawancara->penguji_id === (int) $penguji->id, 403);
 
         $validated = $request->validate([
+            'keterangan' => ['required', 'string', 'max:255'],
             'saran_pengembangan' => ['nullable', 'string', 'max:10000'],
         ]);
 
@@ -249,7 +250,7 @@ class JadwalWawancaraPengujiController extends Controller
 
         if ($requiredAspectIds->isEmpty() || $requiredAspectIds->diff($savedAspectIds)->isNotEmpty()) {
             return response()->json([
-                'message' => 'Simpan penilaian untuk seluruh aspek kompetensi sebelum mengisi saran pengembangan.',
+                'message' => 'Simpan penilaian untuk seluruh aspek kompetensi sebelum mengisi keterangan hasil wawancara.',
             ], 422);
         }
 
@@ -257,13 +258,14 @@ class JadwalWawancaraPengujiController extends Controller
             $hasilWawancara = $this->hasilWawancaraRepository
                 ->firstOrCreateDraft($jadwalWawancara->id);
             $hasilWawancara->update([
+                'keterangan' => trim($validated['keterangan']),
                 'saran_pengembangan' => filled($validated['saran_pengembangan'] ?? null)
                     ? trim($validated['saran_pengembangan'])
                     : null,
             ]);
         });
 
-        return response()->json(['message' => 'Saran pengembangan berhasil disimpan.']);
+        return response()->json(['message' => 'Keterangan hasil wawancara dan saran pengembangan berhasil disimpan.']);
     }
 
 }

@@ -31,7 +31,7 @@ class HasilWawancaraRepository extends BaseRepository
             ['jadwal_wawancara_id' => $jadwalWawancaraId],
             [
                 'kesimpulan' => 'Dalam Proses',
-                'keterangan' => 'Penilaian wawancara sedang berlangsung.',
+                'keterangan' => '',
             ]
         );
     }

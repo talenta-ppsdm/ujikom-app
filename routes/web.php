@@ -120,7 +120,7 @@ Route::middleware('auth')->prefix('penguji')->name('penguji.')->group(function()
     Route::get('/jadwal-wawancara', [JadwalWawancaraPengujiController::class, 'index'])->name('jadwal-wawancara.index');
     Route::get('/jadwal-wawancara/{id}', [JadwalWawancaraPengujiController::class, 'edit'])->name('jadwal-wawancara.edit');
     Route::post('/jadwal-wawancara/{id}/penilaian', [JadwalWawancaraPengujiController::class, 'saveAssessment'])->name('jadwal-wawancara.assessment.store');
-    Route::post('/jadwal-wawancara/{id}/saran-pengembangan', [JadwalWawancaraPengujiController::class, 'saveSuggestion'])->name('jadwal-wawancara.suggestion.store');
+    Route::post('/jadwal-wawancara/{id}/keterangan-hasil', [JadwalWawancaraPengujiController::class, 'saveResultDetails'])->name('jadwal-wawancara.result-details.store');
 });
 
 Route::middleware('auth')->prefix('timekeeper')->name('timekeeper.')->group(function(){

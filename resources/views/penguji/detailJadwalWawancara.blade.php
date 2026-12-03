@@ -275,11 +275,27 @@
         </div>
 
         <form
-            id="suggestion-form"
-            action="{{ route('penguji.jadwal-wawancara.suggestion.store', Crypt::encrypt($jadwalWawancara->id)) }}"
+            id="result-details-form"
+            action="{{ route('penguji.jadwal-wawancara.result-details.store', Crypt::encrypt($jadwalWawancara->id)) }}"
         >
             @csrf
-            <fieldset id="suggestion-fields" class="border-0 p-0 m-0" @disabled(!$allAssessmentsSaved)>
+            <fieldset id="result-details-fields" class="border-0 p-0 m-0" @disabled(!$allAssessmentsSaved)>
+                <div class="interview-assessment-section">
+                    <label class="interview-section-title" for="conclusion-notes">
+                        Keterangan kesimpulan <span class="text-danger">*</span>
+                    </label>
+                    <p class="interview-section-help">Jelaskan alasan atau pertimbangan atas hasil wawancara peserta.</p>
+                    <textarea
+                        class="form-control-custom"
+                        id="conclusion-notes"
+                        name="keterangan"
+                        rows="3"
+                        maxlength="255"
+                        required
+                        placeholder="Tuliskan alasan kesimpulan lulus atau tidak lulus..."
+                    >{{ $keterangan }}</textarea>
+                </div>
+
                 <div class="interview-assessment-section">
                     <label class="interview-section-title" for="development-suggestions">
                         Saran pengembangan kompetensi <span class="text-muted fw-normal">(opsional)</span>
@@ -296,15 +312,15 @@
                 </div>
 
                 <div class="interview-assessment-actions">
-                    <button type="submit" class="btn-custom btn-custom-primary" id="save-suggestion">
+                    <button type="submit" class="btn-custom btn-custom-primary" id="save-result-details">
                         <i class="bi bi-floppy" aria-hidden="true"></i>
-                        Simpan Saran Pengembangan
+                        Simpan Keterangan &amp; Saran
                     </button>
-                    <p class="small text-muted mb-0" id="suggestion-save-status" role="status" aria-live="polite">
-                        @if (filled($saranPengembangan))
-                            Saran pengembangan tersimpan sebelumnya.
+                    <p class="small text-muted mb-0" id="result-details-save-status" role="status" aria-live="polite">
+                        @if (filled($keterangan))
+                            Keterangan hasil wawancara tersimpan sebelumnya.
                         @else
-                            Saran pengembangan belum disimpan.
+                            Keterangan hasil wawancara wajib diisi.
                         @endif
                     </p>
                 </div>
@@ -345,13 +361,14 @@
         const conclusionIcon = document.getElementById('assessment-conclusion-icon');
         const conclusionResult = document.getElementById('assessment-conclusion-result');
         const conclusionDescription = document.getElementById('assessment-conclusion-description');
-        const suggestionFields = document.getElementById('suggestion-fields');
-        const suggestionForm = document.getElementById('suggestion-form');
-        const suggestionStatus = document.getElementById('suggestion-save-status');
+        const resultDetailsFields = document.getElementById('result-details-fields');
+        const resultDetailsForm = document.getElementById('result-details-form');
+        const resultDetailsStatus = document.getElementById('result-details-save-status');
+        const conclusionNotes = document.getElementById('conclusion-notes');
         if (
             !levelList || !evidence || !saveStatus || !responseViewer || !responseFrame
-            || !conclusionStatus || !conclusionIcon || !conclusionResult || !conclusionDescription || !suggestionFields
-            || !suggestionForm || !suggestionStatus
+            || !conclusionStatus || !conclusionIcon || !conclusionResult || !conclusionDescription || !resultDetailsFields
+            || !resultDetailsForm || !resultDetailsStatus || !conclusionNotes
         ) return;
 
         const savedAssessments = @json($savedAssessments);
@@ -374,7 +391,7 @@
         const updateConclusionAvailability = (serverAssessment = null) => {
             const completedCount = serverAssessment?.saved_count ?? savedAssessmentIds.size;
             const allSaved = serverAssessment?.all_saved ?? completedCount === aspects.length;
-            suggestionFields.disabled = !allSaved;
+            resultDetailsFields.disabled = !allSaved;
 
             const setConclusion = (state, result, description) => {
                 const icons = {
@@ -593,6 +610,8 @@
                         savedAssessmentIds.add(aspectId);
                     }
                     updateConclusionAvailability(result.assessment);
+                    conclusionNotes.value = '';
+                    resultDetailsStatus.textContent = 'Penilaian tersimpan. Keterangan hasil wajib diisi kembali.';
                     saveStatus.textContent = result.message;
                 })
                 .catch((error) => {
@@ -603,22 +622,22 @@
                 });
         });
 
-        suggestionForm.addEventListener('submit', (event) => {
+        resultDetailsForm.addEventListener('submit', (event) => {
             event.preventDefault();
             if (savedAssessmentIds.size !== aspects.length) {
                 updateConclusionAvailability();
                 return;
             }
 
-            const button = document.getElementById('save-suggestion');
-            const token = suggestionForm.querySelector('input[name="_token"]').value;
+            const button = document.getElementById('save-result-details');
+            const token = resultDetailsForm.querySelector('input[name="_token"]').value;
             button.disabled = true;
-            suggestionStatus.textContent = 'Menyimpan saran pengembangan...';
+            resultDetailsStatus.textContent = 'Menyimpan keterangan hasil wawancara...';
             responseViewer.hidden = true;
             responseViewer.open = false;
             responseFrame.srcdoc = '';
 
-            fetch(suggestionForm.action, {
+            fetch(resultDetailsForm.action, {
                 method: 'POST',
                 headers: {
                     'Accept': 'application/json',
@@ -626,31 +645,32 @@
                     'X-CSRF-TOKEN': token,
                 },
                 body: JSON.stringify({
+                    keterangan: conclusionNotes.value.trim(),
                     saran_pengembangan: document.getElementById('development-suggestions').value.trim(),
                 }),
             })
                 .then(async (response) => {
-                    const result = await showResponse(response, suggestionStatus);
+                    const result = await showResponse(response, resultDetailsStatus);
                     if (!result) return;
                     if (!response.ok) {
-                        throw new Error(result.message || 'Saran pengembangan gagal disimpan.');
+                        throw new Error(result.message || 'Keterangan hasil wawancara gagal disimpan.');
                     }
 
-                    suggestionStatus.textContent = result.message;
+                    resultDetailsStatus.textContent = result.message;
                 })
                 .catch((error) => {
-                    suggestionStatus.textContent = error.message || 'Terjadi kesalahan saat menyimpan saran pengembangan.';
+                    resultDetailsStatus.textContent = error.message || 'Terjadi kesalahan saat menyimpan keterangan hasil wawancara.';
                 })
                 .finally(() => {
                     button.disabled = false;
                 });
         });
 
-        suggestionForm.addEventListener('input', () => {
-            suggestionStatus.textContent = 'Ada perubahan yang belum disimpan.';
+        resultDetailsForm.addEventListener('input', () => {
+            resultDetailsStatus.textContent = 'Ada perubahan yang belum disimpan.';
         });
-        suggestionForm.addEventListener('change', () => {
-            suggestionStatus.textContent = 'Ada perubahan yang belum disimpan.';
+        resultDetailsForm.addEventListener('change', () => {
+            resultDetailsStatus.textContent = 'Ada perubahan yang belum disimpan.';
         });
     })();
 </script>
