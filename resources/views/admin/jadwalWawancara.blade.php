@@ -140,8 +140,22 @@
                         </select>
                     </div>
 
+                    <!-- Jadwal Ujian -->
+                    <div class="col-md-6">
+                      <label for="jadwal_ujian_id_{{ $w->id }}" class="form-label">Jadwal Ujian*</label>
+                      <input type="text" 
+                        class="form-control form-control-custom" 
+                        id="jadwalUjian" 
+                        value="Gelombang {{ $w->jadwalUjian->gelombang }} - Tahun {{ $w->jadwalUjian->tahun }}" 
+                        disabled>
+        
+                      <input type="hidden" 
+                        name="jadwal_ujian_id" 
+                        value="{{ $w->jadwal_ujian_id }}">
+                    </div>
+
                     <!-- Tanggal -->
-                    <div class="col-md-12">
+                    <div class="col-md-6">
                       <label for="tanggal" class="form-label">Tanggal</label>
                       <input type="date" class="form-control form-control-custom" id="tanggal" name="tanggal" value="{{ $w->tanggal }}" required>
                     </div>
@@ -225,8 +239,37 @@
                 </select>
             </div>
 
+             <!-- Gelombang -->
+            <div class="col-md-6">
+              <label for="jadwalUjian" class="form-label">Jadwal Ujian</label>
+
+              @if($activeJadwalUjian)
+                <input type="text" 
+                  class="form-control form-control-custom" 
+                  id="jadwalUjian" 
+                  value="Gelombang {{$activeJadwalUjian->gelombang}} - Tahun {{$activeJadwalUjian->tahun}}" 
+                  disabled>
+
+                <input type="hidden"
+                  name="jadwal_ujian_id"
+                  value="{{$activeJadwalUjian->id}}"
+                >
+              @else
+                <input type="text" 
+                  class="form-control form-control-custom" 
+                  id="jadwalUjian" 
+                  value="Tidak ada jadwal ujian aktif" 
+                  disabled>
+
+                <input type="hidden"
+                  name="jadwal_ujian_id"
+                  value=""
+                >
+              @endif
+            </div>
+
             <!-- Tanggal -->
-            <div class="col-md-12">
+            <div class="col-md-6">
               <label for="tanggal" class="form-label">Tanggal*</label>
               <input type="date" class="form-control form-control-custom" id="tanggal" name="tanggal" placeholder="Masukkan tanggal pelaksanaan..." required>
             </div>

@@ -38,10 +38,17 @@ class JadwalWawancaraController extends Controller
     {
         $wawancara = $this->jadwalWawancaraRepository->all();
 
+        $activeJadwalUjian = $this->jadwalUjianRepository->getActiveSchedule();
+
         $peserta = $this->pesertaRepository->all();
         $penguji = $this->pengujiRepository->all();
 
-        return view('/admin/jadwalWawancara', compact('wawancara', 'peserta', 'penguji'));
+        return view('/admin/jadwalWawancara', compact(
+            'wawancara', 
+            'peserta', 
+            'penguji',
+            'activeJadwalUjian'
+        ));
     }
 
     public function store(Request $request)
@@ -54,22 +61,24 @@ class JadwalWawancaraController extends Controller
             'jam_selesai'   => 'required|date_format:H:i|after:jam_mulai',
             'metode'        => 'required',
             'lokasi_link'   => 'required',
+            'jadwal_ujian_id'   => 'required|exists:jadwal_ujian,id',
             ],[
                 'jam_selesai.after' => 'Jam selesai harus lebih besar daripada jam mulai',
+                'jadwal_ujian_id.exists' => 'Jadwal ujian tidak ditemukan',
+                'jadwal_ujian_id.required' => 'Jadwal ujian tidak ditemukan',
             ]);
 
         try {
             // Handling jadwal ujian
-            $activeJadwalUjian = $this->jadwalUjianRepository->getByStatus(StatusUjianEnum::AKTIF->value)->first();
+            $activeJadwalUjian = $this->jadwalUjianRepository->find($validateData['jadwal_ujian_id']);
             $pemberkasan = $this->pemberkasanRepository->getByPesertaAndSchedule($validateData['peserta_id'], $activeJadwalUjian->id)->first();
 
-            if(!$activeJadwalUjian || !$pemberkasan){
+            if(!$pemberkasan){
                 return back()->withInput()->withErrors([
                     'error' => 'Jadwal ujian tidak ditemukan'
                 ]);
             }elseif ($activeJadwalUjian->id === $pemberkasan->jadwal_ujian_id) {
                 $this->jadwalWawancaraRepository->create(array_merge($validateData,[
-                    'jadwal_ujian_id'   => $activeJadwalUjian->id,
                     'status'            => StatusJadwalWawancaraEnum::TERJADWAL->value
                 ]));
             }else {

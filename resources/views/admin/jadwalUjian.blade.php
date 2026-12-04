@@ -124,7 +124,7 @@
                         <option value="1" {{ old('gelombang', $ju->gelombang ?? '') == '1' ? 'selected' : '' }}>Gelombang I</option>
                         <option value="2" {{ old('gelombang', $ju->gelombang ?? '') == '2' ? 'selected' : '' }}>Gelombang II</option>
                         <option value="3" {{ old('gelombang', $ju->gelombang ?? '') == '3' ? 'selected' : '' }}>Gelombang III</option>
-                        <option value="4" {{ old('gelombang', $ju->gelombang ?? '') == '4' ? 'selected' : '' }}>Gelombang III</option>
+                        <option value="4" {{ old('gelombang', $ju->gelombang ?? '') == '4' ? 'selected' : '' }}>Gelombang IV</option>
                       </select>
                     </div>
 
@@ -251,10 +251,10 @@
               <label for="gelombang" class="form-label">Gelombang*</label>
               <select class="form-control form-select-custom" id="gelombang" name="gelombang" required>
                 <option selected disabled>Pilih Gelombang...</option>
-                  <option value="1">Gelombang 1</option>
-                  <option value="2">Gelombang 2</option>
-                  <option value="3">Gelombang 3</option>
-                  <option value="4">Gelombang 4</option>
+                  <option value="1">Gelombang I</option>
+                  <option value="2">Gelombang II</option>
+                  <option value="3">Gelombang III</option>
+                  <option value="4">Gelombang IV</option>
               </select>
             </div>
 

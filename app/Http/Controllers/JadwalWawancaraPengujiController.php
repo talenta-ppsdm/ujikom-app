@@ -190,7 +190,7 @@ class JadwalWawancaraPengujiController extends Controller
 
         // Save the assessment atomically and recalculate the interview conclusion.
         $assessmentResult = DB::transaction(function () use ($jadwalWawancara, $validated, $requiredAspectIds, $targetJenjang, $levelSyarat) {
-            $gap = $levelSyarat - $validated['level'];
+            $gap = $validated['level'] - $levelSyarat;
 
             // Create the interview result record if it does not exist yet.
             $hasilWawancara = $this->hasilWawancaraRepository
