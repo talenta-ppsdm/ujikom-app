@@ -18,6 +18,10 @@ class DashboardPengujiController extends Controller
     public function index(){
         $user = Auth::user();
 
+        $stats = [
+            'label' => 'Total Jadwal Wawancara',
+        ];
+
         $jadwalWawancara = $this->jadwalWawancaraRepository->getByPenguji($user->id);
 
         return view('penguji.beranda', compact('jadwalWawancara'));
