@@ -2884,6 +2884,291 @@ body.ui-confirm-open {
 }
 /* END Styling for beranda page */
 
+.examiner-today-card {
+    overflow: hidden;
+    border: 1px solid #e4e8f0;
+    border-radius: 24px;
+    background: #fff;
+}
+
+.examiner-today-header {
+    padding: 1.5rem 1.875rem 1.25rem;
+    border-bottom: 1px solid #e9edf4;
+}
+
+.examiner-today-header h2 {
+    margin: 0 0 0.2rem;
+    color: #111827;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.examiner-today-header p {
+    margin: 0;
+    color: #64748b;
+    font-size: 1rem;
+}
+
+.examiner-today-body {
+    display: grid;
+    gap: 1rem;
+    padding: 1.875rem;
+}
+
+.examiner-empty-schedule {
+    display: flex;
+    min-height: 204px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    border: 1px dashed #d4dbe7;
+    border-radius: 26px;
+    background: #fbfcfe;
+    text-align: center;
+}
+
+.examiner-empty-schedule > i {
+    margin-bottom: 0.75rem;
+    color: #c7cdd7;
+    font-size: 2rem;
+    line-height: 1;
+}
+
+.examiner-empty-schedule h2 {
+    margin: 0 0 0.15rem;
+    color: #111827;
+    font-size: 1.25rem;
+    font-weight: 500;
+}
+
+.examiner-empty-schedule p {
+    margin: 0;
+    color: #64748b;
+    font-size: 1rem;
+}
+
+.examiner-schedule-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.125rem;
+    padding: 1.5rem 1.75rem;
+    border: 1px solid #e5e9f1;
+    border-radius: 22px;
+    background: #fff;
+}
+
+.examiner-schedule-date {
+    display: flex;
+    width: 84px;
+    height: 80px;
+    flex: 0 0 84px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20px;
+    background: #f0efff;
+    color: #5742ed;
+}
+
+.examiner-schedule-date span:first-child {
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.examiner-schedule-date span:last-child {
+    margin-top: 0.2rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.examiner-schedule-info {
+    min-width: 0;
+    flex: 1;
+    padding-top: 0.15rem;
+}
+
+.examiner-schedule-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.examiner-schedule-info h3 {
+    margin: 0;
+    color: #111827;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.examiner-schedule-subtitle {
+    margin: 0.15rem 0 0;
+    color: #64748b;
+    font-size: 1rem;
+}
+
+.examiner-schedule-status {
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    background: #f0f3ff;
+    color: #5142ff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.examiner-schedule-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    margin-top: 1rem;
+    color: #64748b;
+    font-size: 0.95rem;
+}
+
+.examiner-schedule-meta > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.examiner-schedule-meta i,
+.examiner-schedule-location > i {
+    color: #64748b;
+}
+
+.examiner-schedule-method {
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+    background: #fff2d9;
+    color: #aa7114;
+    font-weight: 700;
+}
+
+.examiner-schedule-method i {
+    color: inherit;
+}
+
+.examiner-schedule-method.is-online {
+    background: #e9f3ff;
+    color: #2563a6;
+}
+
+.examiner-schedule-location {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    margin-top: 0.8rem;
+    color: #64748b;
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+}
+
+.examiner-schedule-location > i {
+    margin-top: 0.15rem;
+}
+
+.examiner-schedule-location a {
+    color: #5142ff;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.examiner-schedule-location a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 767.98px) {
+    .examiner-schedule-item {
+        padding: 1.25rem;
+    }
+
+    .examiner-schedule-meta {
+        gap: 0.7rem 1rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .examiner-schedule-item {
+        gap: 0.9rem;
+        padding: 1rem;
+        border-radius: 18px;
+    }
+
+    .examiner-schedule-date {
+        width: 64px;
+        height: 64px;
+        flex-basis: 64px;
+        border-radius: 16px;
+    }
+
+    .examiner-schedule-date span:first-child {
+        font-size: 1.4rem;
+    }
+
+    .examiner-schedule-heading {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .examiner-schedule-info h3 {
+        font-size: 1.05rem;
+    }
+
+    .examiner-schedule-subtitle {
+        font-size: 0.9rem;
+    }
+
+    .examiner-schedule-meta {
+        gap: 0.65rem 0.85rem;
+        margin-top: 0.8rem;
+        font-size: 0.85rem;
+    }
+
+    .examiner-schedule-location {
+        margin-top: 0.65rem;
+    }
+}
+
+@media (max-width: 375px) {
+    .examiner-schedule-item {
+        flex-direction: column;
+    }
+
+    .examiner-schedule-date {
+        width: 58px;
+        height: 58px;
+        flex-basis: auto;
+    }
+}
+
+@media (max-width: 576px) {
+    .examiner-today-card {
+        border-radius: 18px;
+    }
+
+    .examiner-today-header {
+        padding: 1.2rem 1.25rem;
+    }
+
+    .examiner-today-header h2 {
+        font-size: 1.3rem;
+    }
+
+    .examiner-today-body {
+        padding: 1.25rem;
+    }
+
+    .examiner-empty-schedule {
+        min-height: 180px;
+        border-radius: 20px;
+    }
+
+}
+
 .ui-section-heading {
     display: flex;
     align-items: center;
@@ -3717,7 +4002,15 @@ body.ui-confirm-open {
 }
 
 .dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1rem;
     align-items: stretch;
+}
+
+.dashboard-stat-content > div {
+    min-width: 0;
+    flex: 1;
 }
 
 .dashboard-stat-card {
@@ -3798,6 +4091,16 @@ body.ui-confirm-open {
     border: 1px solid currentColor;
     border-radius: 50%;
     font-size: 0.8rem;
+}
+
+@media (max-width: 575.98px) {
+    .dashboard-stats {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dashboard-stat-content {
+        align-items: center;
+    }
 }
 
 .pendaftar-terbaru {
