@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\AdminProfilController;
+use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BankSoalController;
 use App\Http\Controllers\DashboardPesertaController;
@@ -39,9 +39,9 @@ Route::middleware('auth')->group(function () {
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function(){
     Route::get('/dashboard', [DashboardAdminController::class, 'index'])->name('dashboard');
 
-    Route::get('/profil', [AdminProfilController::class, 'index'])->name('profil');
-    Route::put('/profil/{id}', [AdminProfilController::class, 'update'])->name('profil.update');
-    Route::put('/profil/{id}/foto', [AdminProfilController::class, 'updatePhoto'])->name('profil.photo');
+    Route::get('/profil', [ProfilController::class, 'index'])->name('profil');
+    Route::put('/profil/{id}', [ProfilController::class, 'update'])->name('profil.update');
+    Route::put('/profil/{id}/foto', [ProfilController::class, 'updatePhoto'])->name('profil.photo');
 
     Route::get('/peserta', [PesertaController::class, 'index'])->name('peserta.index');
     Route::post('/peserta', [PesertaController::class, 'store'])->name('peserta.store');
@@ -116,6 +116,10 @@ Route::middleware('auth')->prefix('peserta')->name('peserta.')->group(function()
 
 Route::middleware('auth')->prefix('penguji')->name('penguji.')->group(function(){
     Route::get('/beranda', [DashboardPengujiController::class, 'index'])->name('dashboard-penguji.index');
+
+    Route::get('/profil', [ProfilController::class, 'index'])->name('profil');
+    Route::put('/profil/{id}', [ProfilController::class, 'update'])->name('profil.update');
+    Route::put('/profil/{id}/foto', [ProfilController::class, 'updatePhoto'])->name('profil.photo');
     
     Route::get('/jadwal-wawancara', [JadwalWawancaraPengujiController::class, 'index'])->name('jadwal-wawancara.index');
     Route::get('/jadwal-wawancara/{id}', [JadwalWawancaraPengujiController::class, 'edit'])->name('jadwal-wawancara.edit');

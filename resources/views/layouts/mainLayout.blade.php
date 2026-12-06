@@ -22,7 +22,19 @@
 </head>
 
 <body>
-  @php($adminPhoto = auth()->user()?->admin?->foto)
+  @php
+    $user = auth()->user();
+
+    [$photo, $profilRoute] = match ($user?->role) { 
+        'admin'   => [$user?->admin?->foto, route('admin.profil')],
+        'penguji' => [$user?->penguji?->foto, route('penguji.profil')],
+        default   => [null, '#'],
+    };
+
+    $photoUrl = $photo
+        ? asset('storage/' . $photo)
+        : asset('assets/images/avatar.png');
+  @endphp
 
   <!-- ==========================================
          START: Sidebar Component

@@ -108,7 +108,7 @@ class UserSeeder extends Seeder
             ],[
                 'name'     => 'Adeena Orlin, S.T.',
                 'password' => Hash::make('Timekeeper123'),
-                'email' => 'adeena@pkp.go.id',
+                'email'    => 'adeena@pkp.go.id',
                 'role'     => RoleUserEnum::TIMEKEEPER->value,
             ]
         );

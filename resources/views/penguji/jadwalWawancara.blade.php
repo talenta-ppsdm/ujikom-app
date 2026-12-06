@@ -63,6 +63,14 @@
       <tbody>
         <?php $no = 1; ?>
         @foreach($jadwalWawancara as $w)
+        @php
+          $statusBadgeClass = match(strtolower(trim((string) $w->status))) {
+              'terjadwal'   => 'ui-badge-info',
+              'selesai'        => 'ui-badge-success',
+              'menunggu hasil' => 'ui-badge-secondary',
+              default => 'ui-badge-secondary',
+          };
+        @endphp
         <tr>
           <td class="text-center">{{$no++}}</td>
           <td>
@@ -73,7 +81,11 @@
           <td>{{ $w->peserta->nama }}</td>
           <td>{{ $w->penguji->nama }}</td>
           <td class="text-center">{{ ucwords($w->metode) }}</td>
-          <td class="text-center">{{ ucwords($w->status) }}</td>
+          <td class="text-center">
+            <span class="badge-table {{ $statusBadgeClass }}">
+              {{ ucwords($w->status ?? 'Terjadwal') }}
+            </span>
+          </td>
           <td>
             <div class="d-flex justify-content-center gap-1">
                 <div class="d-flex justify-content-center gap-1">

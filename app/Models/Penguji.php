@@ -20,6 +20,7 @@ class Penguji extends Model
         'telepon',
         'email',
         'bidang_keahlian',
+        'foto',
         'user_id',
     ];
 

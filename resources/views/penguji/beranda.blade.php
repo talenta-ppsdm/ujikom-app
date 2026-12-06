@@ -13,7 +13,7 @@
 
 @section('content')
 <div class="col-12">
-    <div class="dashboard-stats">
+    <div class="penguji-dashboard-stats">
         @foreach ($stats as $stat)
             <article class="card dashboard-stat-card">
                 <div class="dashboard-stat-content">
@@ -55,13 +55,21 @@
                     $onlineRoomUrl = trim((string) $jadwal->lokasi_link);
                     $isValidOnlineRoomUrl = filter_var($onlineRoomUrl, FILTER_VALIDATE_URL)
                         && in_array(strtolower(parse_url($onlineRoomUrl, PHP_URL_SCHEME)), ['http', 'https'], true);
+
+                    $statusBadgeClass = match(strtolower(trim((string) $jadwal->status))) {
+                        'terjadwal'   => 'ui-badge-info',
+                        'selesai'        => 'ui-badge-success',
+                        'menunggu hasil' => 'ui-badge-secondary',
+                        default => 'ui-badge-secondary',
+                    };
                 @endphp
 
-                <article class="examiner-schedule-item">
-                    <div class="examiner-schedule-date" aria-label="{{ $scheduleDate->translatedFormat('d F Y') }}">
-                        <span>{{ $scheduleDate->format('j') }}</span>
-                        <span>{{ strtoupper($scheduleDate->translatedFormat('M')) }}</span>
-                    </div>
+                <a href="{{ route('penguji.jadwal-wawancara.edit', Crypt::encrypt($jadwal->id)) }}">
+                    <article class="examiner-schedule-item">
+                        <div class="examiner-schedule-date" aria-label="{{ $scheduleDate->translatedFormat('d F Y') }}">
+                            <span>{{ $scheduleDate->format('j') }}</span>
+                            <span>{{ strtoupper($scheduleDate->translatedFormat('M')) }}</span>
+                        </div>
 
                     <div class="examiner-schedule-info">
                         <div class="examiner-schedule-heading">
@@ -71,8 +79,8 @@
                                     {{ $jadwal->peserta->jabatan ?? 'Jabatan peserta belum tersedia' }}
                                 </p>
                             </div>
-                            <span class="examiner-schedule-status">
-                                {{ ucwords($jadwal->status ?? 'Terjadwalkan') }}
+                            <span class="examiner-schedule-status {{ $statusBadgeClass }}">
+                                {{ ucwords($jadwal->status ?? 'Terjadwal') }}
                             </span>
                         </div>
 
@@ -102,6 +110,7 @@
                         </div>
                     </div>
                 </article>
+                </a>
             @empty
                 <div class="examiner-empty-schedule">
                     <i class="bi bi-calendar-x" aria-hidden="true"></i>

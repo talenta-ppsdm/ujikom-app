@@ -3012,8 +3012,6 @@ body.ui-confirm-open {
 .examiner-schedule-status {
     padding: 0.4rem 0.9rem;
     border-radius: 999px;
-    background: #f0f3ff;
-    color: #5142ff;
     font-size: 0.8rem;
     font-weight: 700;
     white-space: nowrap;
@@ -4002,13 +4000,17 @@ body.ui-confirm-open {
 }
 
 .dashboard-stats {
+    align-items: stretch;
+}
+
+.penguji-dashboard-stats {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
     gap: 1rem;
     align-items: stretch;
 }
 
-.dashboard-stat-content > div {
+.penguji-dashboard-stats .dashboard-stat-content > div {
     min-width: 0;
     flex: 1;
 }
@@ -4094,11 +4096,11 @@ body.ui-confirm-open {
 }
 
 @media (max-width: 575.98px) {
-    .dashboard-stats {
+    .penguji-dashboard-stats {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .dashboard-stat-content {
+    .penguji-dashboard-stats .dashboard-stat-content {
         align-items: center;
     }
 }
@@ -5376,7 +5378,6 @@ span.flatpickr-weekday {
     display: inline-flex;
     align-items: center;
     padding: 0.25rem 0.65rem;
-    font-size: 0.75rem;
     font-weight: 700;
     border-radius: 50rem;
 }

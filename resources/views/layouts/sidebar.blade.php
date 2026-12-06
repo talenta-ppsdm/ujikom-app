@@ -163,7 +163,7 @@
 
     <!-- Sidebar Profile Card (Dynamic Footer) -->
     <div class="sidebar-profile">
-      <img src="{{ $adminPhoto ? asset('storage/' . $adminPhoto) : asset('assets/images/avatar.png') }}"
+      <img src="{{ $photoUrl }}"
         alt="{{ Auth::user()->name }}" class="sidebar-profile-img"
         onerror="this.onerror=null;this.src='{{ asset('assets/images/avatar.png') }}'">
       <div class="sidebar-profile-info">

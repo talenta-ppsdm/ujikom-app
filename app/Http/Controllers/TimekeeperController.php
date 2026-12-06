@@ -7,6 +7,8 @@ use App\Repositories\TimekeeperRepository;
 use App\Repositories\UserRepository;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class TimekeeperController extends Controller
 {
@@ -31,28 +33,39 @@ class TimekeeperController extends Controller
     {
         $validatedData = $request->validate([
             'nama' => 'required|string|max:255',
-            'nip' => 'required|string|max:20|unique:timekeeper,nip',
+            'nip' => [
+                'required',
+                'string',
+                'max:20',
+                Rule::unique('timekeeper', 'nip')->whereNull('deleted_at'),
+            ],
             'unit' => 'required|string|max:100',
             'instansi' => 'required|string|max:100',
             'telepon' => 'nullable|string|max:15',
-            'email' => 'nullable|email|max:255',
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')->whereNull('deleted_at'),
+            ],
         ]);
 
         try {
-            // Create user data for timekeeper
-            $userData = [
-                'name' => $validatedData['nama'],
-                'email' => $validatedData['email'],
-                'password' => bcrypt('Timekeeper123'), 
-                'nip' => $validatedData['nip'],
-                'role' => RoleUserEnum::TIMEKEEPER->value,
-            ];
-            $user = $this->userRepository->create($userData);
+            DB::transaction(function () use ($validatedData) {
+                $userData = [
+                    'name' => $validatedData['nama'],
+                    'email' => $validatedData['email'],
+                    'password' => bcrypt('Timekeeper123'),
+                    'nip' => $validatedData['nip'],
+                    'role' => RoleUserEnum::TIMEKEEPER->value,
+                ];
+                $user = $this->userRepository->create($userData);
 
-            // Create timekeeper by add userId
-            $this->timekeeperRepository->create(array_merge(
-                $validatedData, ['user_id' => $user->id])
-                );
+                $this->timekeeperRepository->create(array_merge(
+                    $validatedData,
+                    ['user_id' => $user->id]
+                ));
+            });
                 
             return redirect()->route('admin.timekeeper.index')->with('success', 'Data Timekeeper berhasil ditambahkan');
         } catch (\Throwable $e) {
