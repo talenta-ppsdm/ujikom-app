@@ -9,6 +9,7 @@ use App\Repositories\JadwalUjianRepository;
 use App\Repositories\JadwalWawancaraRepository;
 use App\Repositories\PemberkasanRepository;
 use App\Repositories\PengujiRepository;
+use App\Repositories\TimekeeperRepository;
 use App\Repositories\PesertaRepository;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
@@ -20,18 +21,21 @@ class JadwalWawancaraController extends Controller
     protected PengujiRepository $pengujiRepository;
     protected JadwalUjianRepository $jadwalUjianRepository;
     protected PemberkasanRepository $pemberkasanRepository;
+    protected TimekeeperRepository $timekeeperRepository;
 
     public function __construct(JadwalWawancaraRepository $jadwalWawancaraRepository,
         PesertaRepository $pesertaRepository,
         PengujiRepository $pengujiRepository,
         JadwalUjianRepository $jadwalUjianRepository,
-        PemberkasanRepository $pemberkasanRepository)
+        PemberkasanRepository $pemberkasanRepository,
+        TimekeeperRepository $timekeeperRepository)
     {
         $this->jadwalWawancaraRepository = $jadwalWawancaraRepository;
         $this->pesertaRepository = $pesertaRepository;
         $this->pengujiRepository = $pengujiRepository;
         $this->jadwalUjianRepository = $jadwalUjianRepository;
         $this->pemberkasanRepository = $pemberkasanRepository;
+        $this->timekeeperRepository = $timekeeperRepository;
     }
 
     public function index()
@@ -42,11 +46,13 @@ class JadwalWawancaraController extends Controller
 
         $peserta = $this->pesertaRepository->all();
         $penguji = $this->pengujiRepository->all();
+        $timekeeper = $this->timekeeperRepository->all();
 
         return view('/admin/jadwalWawancara', compact(
             'wawancara', 
             'peserta', 
             'penguji',
+            'timekeeper',
             'activeJadwalUjian'
         ));
     }
@@ -54,18 +60,21 @@ class JadwalWawancaraController extends Controller
     public function store(Request $request)
     {
         $validateData = $request->validate([
-            'peserta_id'    => 'required|exists:peserta,id',
-            'penguji_id'    => 'required|exists:penguji,id',
-            'tanggal'       => 'required|date',
-            'jam_mulai'     => 'required|date_format:H:i',
-            'jam_selesai'   => 'required|date_format:H:i|after:jam_mulai',
-            'metode'        => 'required',
-            'lokasi_link'   => 'required',
+            'peserta_id'        => 'required|exists:peserta,id',
+            'penguji_id'        => 'required|exists:penguji,id',
+            'tanggal'           => 'required|date',
+            'jam_mulai'         => 'required|date_format:H:i',
+            'jam_selesai'       => 'required|date_format:H:i|after:jam_mulai',
+            'metode'            => 'required',
+            'lokasi_link'       => 'required',
             'jadwal_ujian_id'   => 'required|exists:jadwal_ujian,id',
+            'timekeeper_id'     => 'required|exists:timekeeper,id',
             ],[
-                'jam_selesai.after' => 'Jam selesai harus lebih besar daripada jam mulai',
+                'jam_selesai.after'      => 'Jam selesai harus lebih besar daripada jam mulai',
                 'jadwal_ujian_id.exists' => 'Jadwal ujian tidak ditemukan',
-                'jadwal_ujian_id.required' => 'Jadwal ujian tidak ditemukan',
+                'timekeeper_id.exists'   => 'Data Timekeeper tidak ditemukan',
+                'penguji_id.exists'      => 'Data Penguji tidak ditemukan',
+                'peserta_id.exists'      => 'Data Peserta tidak ditemukan',
             ]);
 
         try {
@@ -75,7 +84,7 @@ class JadwalWawancaraController extends Controller
 
             if(!$pemberkasan){
                 return back()->withInput()->withErrors([
-                    'error' => 'Jadwal ujian tidak ditemukan'
+                    'error' => 'Peserta belum melakukan pemberkasan pada jadwal ujian ini'
                 ]);
             }elseif ($activeJadwalUjian->id === $pemberkasan->jadwal_ujian_id) {
                 $this->jadwalWawancaraRepository->create(array_merge($validateData,[
@@ -105,6 +114,7 @@ class JadwalWawancaraController extends Controller
             'jam_selesai'   => 'required|date_format:H:i|after:jam_mulai',
             'metode'        => 'required',
             'lokasi_link'   => 'required',
+            'timekeeper_id' => 'required|exists:timekeeper,id',
         ],[
             'jam_selesai.after' => 'Jam selesai harus lebih besar daripada jam mulai',
         ]);

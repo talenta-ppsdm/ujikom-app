@@ -140,6 +140,21 @@
                         </select>
                     </div>
 
+                    <!-- Timekeeper -->
+                    <div class="col-md-12">
+                      <label for="timekeeper" class="form-label">Timekeeper</label>
+                      <select class="form-control form-select-custom" id="timekeeper" name="timekeeper_id" required>
+                        <option disabled {{ old('timekeeper_id', $w->timekeeper_id) ? '' : 'selected' }}>Pilih Timekeeper...</option>
+                        
+                        @foreach($timekeeper as $tk)
+                          <option value="{{$tk->id}}" {{ old('timekeeper_id', $w->timekeeper_id) == $tk->id ? 'selected' : '' }}>
+                            {{ $tk->nama }} | {{ $tk->nip }}
+                          </option>
+                        @endforeach
+                        </select>
+                    </div>
+
+
                     <!-- Jadwal Ujian -->
                     <div class="col-md-6">
                       <label for="jadwal_ujian_id_{{ $w->id }}" class="form-label">Jadwal Ujian*</label>
@@ -235,6 +250,17 @@
                 <option selected disabled>Pilih Penguji...</option>
                 @foreach($penguji as $p)
                   <option value="{{$p->id}}">{{ $p->nama }} | {{ $p->nip }}</option>
+                @endforeach
+                </select>
+            </div>
+
+            <!-- Timekeeper -->
+            <div class="col-md-12">
+              <label for="penguji" class="form-label">Timekeeper*</label>
+              <select class="form-control form-select-custom" id="timekeeper" name="timekeeper_id" required>
+                <option selected disabled>Pilih Timekeeper...</option>
+                @foreach($timekeeper as $tk)
+                  <option value="{{$tk->id}}">{{ $tk->nama }} | {{ $tk->nip }}</option>
                 @endforeach
                 </select>
             </div>

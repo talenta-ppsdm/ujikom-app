@@ -129,6 +129,10 @@ Route::middleware('auth')->prefix('penguji')->name('penguji.')->group(function()
 
 Route::middleware('auth')->prefix('timekeeper')->name('timekeeper.')->group(function(){
     Route::get('/beranda', [DashboardTimekeeperController::class, 'index'])->name('dashboard-timekeeper.index');
+});
+
+Route::middleware('auth')->prefix('timekeeper')->name('timekeeper.')->group(function(){
+    Route::get('/beranda', [DashboardTimekeeperController::class, 'index'])->name('dashboard-timekeeper.index');
 
 
 });

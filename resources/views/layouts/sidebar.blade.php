@@ -168,7 +168,7 @@
         onerror="this.onerror=null;this.src='{{ asset('assets/images/avatar.png') }}'">
       <div class="sidebar-profile-info">
         <div class="sidebar-profile-name">{{ Auth::user()->name }}</div>
-        <div class="sidebar-profile-email">{{ Auth::user()->email }}</div>
+        <div class="sidebar-profile-email">{{ Auth::user()->nip }}</div>
       </div>
     </div>
   </div>

@@ -10,6 +10,7 @@ class JadwalWawancara extends Model
     protected $fillable = [
         'peserta_id',
         'penguji_id',
+        'timekeeper_id',
         'jadwal_ujian_id',
         'tanggal',
         'jam_mulai',
@@ -27,6 +28,11 @@ class JadwalWawancara extends Model
     public function penguji()
     {
         return $this->belongsTo(Penguji::class, 'penguji_id');
+    }
+
+    public function timekeeper()
+    {
+        return $this->belongsTo(Timekeeper::class, 'timekeeper_id');
     }
 
     public function jadwalUjian()
