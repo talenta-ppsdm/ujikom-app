@@ -156,6 +156,27 @@
               <span>Jadwal Wawancara</span>
             </a>
           </li>
+          @elseif($isTimekeeper)
+          <!-- TIMEKEEPER -->
+          <li class="sidebar-menu-item">
+            <a href="{{ route('timekeeper.dashboard-timekeeper.index') }}" 
+              class="sidebar-menu-link {{ request()->routeIs('timekeeper.dashboard') ? 'active' : '' }}" 
+              id="menu-dashboard" 
+              title="Dashboard">
+              <i class="bi bi-speedometer2"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+
+          <li class="sidebar-menu-item">
+            <a href="{{ route('timekeeper.jadwal-wawancara.index') }}" 
+              class="sidebar-menu-link {{ request()->routeIs('timekeeper.jadwal-wawancara.index') ? 'active' : '' }}" 
+              id="menu-jadwal-wawancara" 
+              title="Jadwal Wawancara">
+              <i class="bi bi-calendar-event"></i>
+              <span>Jadwal Wawancara</span>
+            </a>
+          </li>
           @endif
         </ul>
       </div>

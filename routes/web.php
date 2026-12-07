@@ -20,6 +20,7 @@ use App\Http\Controllers\DashboardPengujiController;
 use App\Http\Controllers\DashboardTimekeeperController;
 use App\Http\Controllers\JadwalWawancaraController;
 use App\Http\Controllers\JadwalWawancaraPengujiController;
+use App\Http\Controllers\JadwalWawancaraTimekeeperController;
 use App\Http\Controllers\TimekeeperController;
 use Illuminate\Support\Facades\Route;
 
@@ -129,6 +130,9 @@ Route::middleware('auth')->prefix('penguji')->name('penguji.')->group(function()
 
 Route::middleware('auth')->prefix('timekeeper')->name('timekeeper.')->group(function(){
     Route::get('/beranda', [DashboardTimekeeperController::class, 'index'])->name('dashboard-timekeeper.index');
+
+    Route::get('/jadwal-wawancara', [JadwalWawancaraTimekeeperController::class, 'index'])->name('jadwal-wawancara.index');
+
 });
 
 Route::middleware('auth')->prefix('timekeeper')->name('timekeeper.')->group(function(){

@@ -57,4 +57,21 @@ class JadwalWawancaraRepository extends BaseRepository
     {
         return $this->model->where('penguji_id', $idPenguji)->whereDate('tanggal', now()->toDateString());
     }
+
+    public function getTodayScheduleByTimekeeper(int $idTimekeeper)
+    {
+        return $this->model->where('timekeeper_id', $idTimekeeper)->whereDate('tanggal', now()->toDateString());
+    }
+
+    public function getByTimekeeper(int $idTimekeeper)
+    {
+        return $this->model->where('timekeeper_id', $idTimekeeper);
+    }
+
+    public function getTodayScheduleByTimekeeperAndStatus(int $idTimekeeper, string $status)
+    {
+        return $this->model->where('timekeeper_id', $idTimekeeper)
+            ->where('status', $status)
+            ->whereDate('tanggal', now()->toDateString());
+    }
 }

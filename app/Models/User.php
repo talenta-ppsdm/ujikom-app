@@ -64,5 +64,10 @@ class User extends Authenticatable
     {
         return $this->hasOne(Penguji::class);
     }
+
+    public function timekeeper()
+    {
+        return $this->hasOne(Timekeeper::class);
+    }
 }
     

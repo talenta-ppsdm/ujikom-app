@@ -2896,6 +2896,10 @@ body.ui-confirm-open {
     border-bottom: 1px solid #e9edf4;
 }
 
+.timekeeper-today-card .examiner-today-header {
+    border-bottom: 0;
+}
+
 .examiner-today-header h2 {
     margin: 0 0 0.2rem;
     color: #111827;
@@ -2907,6 +2911,88 @@ body.ui-confirm-open {
     margin: 0;
     color: #64748b;
     font-size: 1rem;
+}
+
+.timekeeper-schedule-filter {
+    padding: 1.25rem 1.875rem;
+}
+
+.timekeeper-schedule-filter h3 {
+    margin: 0 0 0.75rem;
+    color: #64748b;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.timekeeper-schedule-filter-controls {
+    display: flex;
+    align-items: flex-end;
+    gap: 1rem;
+}
+
+.timekeeper-schedule-filter-field {
+    min-width: 0;
+    flex: 1;
+}
+
+.timekeeper-schedule-filter-field label {
+    display: block;
+    margin-bottom: 0.45rem;
+    color: #25344d;
+    font-weight: 600;
+}
+
+.timekeeper-schedule-search {
+    position: relative;
+}
+
+.timekeeper-schedule-search > i {
+    position: absolute;
+    top: 50%;
+    left: 1rem;
+    color: #8490a2;
+    transform: translateY(-50%);
+}
+
+.timekeeper-schedule-search input {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.7rem 1rem 0.7rem 2.75rem;
+    border: 1px solid #d5dce7;
+    border-radius: 12px;
+    background: #fff;
+    color: #1f2937;
+}
+
+.timekeeper-schedule-search input:focus {
+    border-color: #5742ed;
+    outline: 3px solid rgb(87 66 237 / 12%);
+}
+
+.timekeeper-schedule-search input::placeholder {
+    color: #9aa4b2;
+}
+
+.timekeeper-schedule-reset {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1.15rem;
+    border: 1px solid #d5dce7;
+    border-radius: 12px;
+    background: #fff;
+    color: #34445d;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.timekeeper-schedule-reset:hover {
+    border-color: #5742ed;
+    color: #5742ed;
 }
 
 .examiner-today-body {
@@ -2926,6 +3012,10 @@ body.ui-confirm-open {
     border-radius: 26px;
     background: #fbfcfe;
     text-align: center;
+}
+
+.timekeeper-schedule-no-results[hidden] {
+    display: none;
 }
 
 .examiner-empty-schedule > i {
@@ -3158,6 +3248,19 @@ body.ui-confirm-open {
 
     .examiner-today-body {
         padding: 1.25rem;
+    }
+
+    .timekeeper-schedule-filter {
+        padding: 1.2rem 1.25rem;
+    }
+
+    .timekeeper-schedule-filter-controls {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .timekeeper-schedule-reset {
+        width: 100%;
     }
 
     .examiner-empty-schedule {
@@ -4010,6 +4113,18 @@ body.ui-confirm-open {
     align-items: stretch;
 }
 
+.timekeeper-dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: stretch;
+}
+
+.timekeeper-dashboard-stats .dashboard-stat-content > div {
+    min-width: 0;
+    flex: 1;
+}
+
 .penguji-dashboard-stats .dashboard-stat-content > div {
     min-width: 0;
     flex: 1;
@@ -4095,12 +4210,20 @@ body.ui-confirm-open {
     font-size: 0.8rem;
 }
 
-@media (max-width: 575.98px) {
+@media (max-width: 767.98px) {
     .penguji-dashboard-stats {
         grid-template-columns: minmax(0, 1fr);
     }
 
+    .timekeeper-dashboard-stats {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
     .penguji-dashboard-stats .dashboard-stat-content {
+        align-items: center;
+    }
+
+    .timekeeper-dashboard-stats .dashboard-stat-content {
         align-items: center;
     }
 }
