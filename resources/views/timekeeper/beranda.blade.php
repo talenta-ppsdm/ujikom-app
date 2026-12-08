@@ -85,21 +85,24 @@
                     };
                 @endphp
 
-                <a
-                    class="timekeeper-schedule-entry"
+                <article
+                    class="timekeeper-schedule-entry examiner-schedule-item"
                     data-schedule-name="{{ $jadwal->peserta->nama ?? '' }}"
-                    href="{{ route('penguji.jadwal-wawancara.edit', Crypt::encrypt($jadwal->id)) }}"
+                    data-schedule-url="{{ route('penguji.jadwal-wawancara.edit', Crypt::encrypt($jadwal->id)) }}"
                 >
-                    <article class="examiner-schedule-item">
-                        <div class="examiner-schedule-date" aria-label="{{ $scheduleDate->translatedFormat('d F Y') }}">
-                            <span>{{ $scheduleDate->format('j') }}</span>
-                            <span>{{ strtoupper($scheduleDate->translatedFormat('M')) }}</span>
-                        </div>
+                    <div class="examiner-schedule-date" aria-label="{{ $scheduleDate->translatedFormat('d F Y') }}">
+                        <span>{{ $scheduleDate->format('j') }}</span>
+                        <span>{{ strtoupper($scheduleDate->translatedFormat('M')) }}</span>
+                    </div>
 
                     <div class="examiner-schedule-info">
                         <div class="examiner-schedule-heading">
                             <div>
-                                <h3>{{ $jadwal->peserta->nama ?? 'Nama peserta belum tersedia' }}</h3>
+                                <h3>
+                                    <a href="{{ route('penguji.jadwal-wawancara.edit', Crypt::encrypt($jadwal->id)) }}">
+                                        {{ $jadwal->peserta->nama ?? 'Nama peserta belum tersedia' }}
+                                    </a>
+                                </h3>
                                 <p class="examiner-schedule-subtitle">
                                     {{ $jadwal->peserta->jabatan ?? 'Jabatan peserta belum tersedia' }}
                                 </p>
@@ -135,7 +138,6 @@
                         </div>
                     </div>
                 </article>
-                </a>
             @empty
                 <div class="examiner-empty-schedule">
                     <i class="bi bi-calendar-x" aria-hidden="true"></i>
@@ -161,6 +163,10 @@
         const scheduleEntries = Array.from(document.querySelectorAll('.timekeeper-schedule-entry'));
         const noResults = document.querySelector('.timekeeper-schedule-no-results');
 
+        const openSchedule = function (entry) {
+            window.location.href = entry.dataset.scheduleUrl;
+        };
+
         const filterSchedules = function () {
             const query = searchInput.value.trim().toLocaleLowerCase();
             let visibleCount = 0;
@@ -175,10 +181,18 @@
                 }
             });
 
-            noResults.hidden = scheduleEntries.length === 0 || query.length === 0 || visibleCount > 0;
+            noResults.hidden = scheduleEntries.length === 0 || visibleCount > 0;
         };
 
         searchInput.addEventListener('input', filterSchedules);
+        scheduleEntries.forEach(function (entry) {
+            entry.addEventListener('click', function (event) {
+                if (!event.target.closest('a')) {
+                    openSchedule(entry);
+                }
+            });
+        });
+
         resetButton.addEventListener('click', function () {
             searchInput.value = '';
             filterSchedules();
