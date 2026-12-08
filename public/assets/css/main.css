@@ -2900,12 +2900,12 @@ body.ui-confirm-open {
     border-bottom: 0;
 }
 
-.timekeeper-today-card .examiner-schedule-heading h3 a {
+.examiner-schedule-heading h3 a {
     color: inherit;
     text-decoration: none;
 }
 
-.timekeeper-today-card .examiner-schedule-heading h3 a:hover {
+.examiner-schedule-heading h3 a:hover {
     color: #5742ed;
 }
 
@@ -3014,6 +3014,10 @@ body.ui-confirm-open {
     padding-top: 0.5rem;
 }
 
+.penguji-today-card .examiner-today-body {
+    padding-top: 0.5rem;
+}
+
 .examiner-empty-schedule {
     display: flex;
     min-height: 204px;
@@ -3032,6 +3036,14 @@ body.ui-confirm-open {
 }
 
 .timekeeper-schedule-entry[hidden] {
+    display: none !important;
+}
+
+.penguji-schedule-no-results[hidden] {
+    display: none;
+}
+
+.penguji-schedule-entry[hidden] {
     display: none !important;
 }
 
@@ -3071,7 +3083,9 @@ body.ui-confirm-open {
 }
 
 .timekeeper-schedule-entry:hover,
-.timekeeper-schedule-entry:focus-visible {
+.timekeeper-schedule-entry:focus-visible,
+.penguji-schedule-entry:hover,
+.penguji-schedule-entry:focus-visible {
     border-color: #c8c2ff;
     background: #f4f3ff;
     outline: none;

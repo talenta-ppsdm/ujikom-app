@@ -44,6 +44,7 @@ class DashboardPengujiController extends Controller
         ];
 
         $todaySchedule = $this->jadwalWawancaraRepository->getTodayScheduleByPenguji($penguji->id)->get();  
+
         return view('penguji.beranda', compact(
             'stats',
             'todaySchedule'

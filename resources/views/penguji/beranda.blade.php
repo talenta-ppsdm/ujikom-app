@@ -41,11 +41,31 @@
 @endphp
 
 <div class="col-12">
-    <section class="examiner-today-card" aria-labelledby="examiner-today-title">
+    <section class="examiner-today-card penguji-today-card" aria-labelledby="examiner-today-title">
         <header class="examiner-today-header">
             <h2 id="examiner-today-title">Jadwal Hari Ini</h2>
             <p>Sesi ujian yang berlangsung hari ini</p>
         </header>
+
+        <div class="timekeeper-schedule-filter" role="search" aria-label="Filter jadwal hari ini">
+            <div class="timekeeper-schedule-filter-controls">
+                <div class="timekeeper-schedule-filter-field">
+                    <div class="timekeeper-schedule-search">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        <input
+                            id="penguji-schedule-name"
+                            type="search"
+                            placeholder="Ketik nama peserta..."
+                            autocomplete="off"
+                        >
+                    </div>
+                </div>
+                <button class="timekeeper-schedule-reset" type="button" id="penguji-schedule-reset">
+                    <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                    Reset Filter
+                </button>
+            </div>
+        </div>
 
         <div class="examiner-today-body">
             @forelse ($todaySchedule as $jadwal)
@@ -64,17 +84,24 @@
                     };
                 @endphp
 
-                <a href="{{ route('penguji.jadwal-wawancara.edit', Crypt::encrypt($jadwal->id)) }}">
-                    <article class="examiner-schedule-item">
-                        <div class="examiner-schedule-date" aria-label="{{ $scheduleDate->translatedFormat('d F Y') }}">
-                            <span>{{ $scheduleDate->format('j') }}</span>
-                            <span>{{ strtoupper($scheduleDate->translatedFormat('M')) }}</span>
-                        </div>
+                <article
+                    class="penguji-schedule-entry examiner-schedule-item"
+                    data-schedule-name="{{ $jadwal->peserta->nama ?? '' }}"
+                    data-schedule-url="{{ route('penguji.jadwal-wawancara.edit', Crypt::encrypt($jadwal->id)) }}"
+                >
+                    <div class="examiner-schedule-date" aria-label="{{ $scheduleDate->translatedFormat('d F Y') }}">
+                        <span>{{ $scheduleDate->format('j') }}</span>
+                        <span>{{ strtoupper($scheduleDate->translatedFormat('M')) }}</span>
+                    </div>
 
                     <div class="examiner-schedule-info">
                         <div class="examiner-schedule-heading">
                             <div>
-                                <h3>{{ $jadwal->peserta->nama ?? 'Nama peserta belum tersedia' }}</h3>
+                                <h3>
+                                    <a href="{{ route('penguji.jadwal-wawancara.edit', Crypt::encrypt($jadwal->id)) }}">
+                                        {{ $jadwal->peserta->nama ?? 'Nama peserta belum tersedia' }}
+                                    </a>
+                                </h3>
                                 <p class="examiner-schedule-subtitle">
                                     {{ $jadwal->peserta->jabatan ?? 'Jabatan peserta belum tersedia' }}
                                 </p>
@@ -110,7 +137,6 @@
                         </div>
                     </div>
                 </article>
-                </a>
             @empty
                 <div class="examiner-empty-schedule">
                     <i class="bi bi-calendar-x" aria-hidden="true"></i>
@@ -118,7 +144,55 @@
                     <p>Jadwal ditambahkan oleh admin.</p>
                 </div>
             @endforelse
+            <div class="examiner-empty-schedule penguji-schedule-no-results" hidden aria-live="polite">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <h2>Nama peserta tidak ditemukan.</h2>
+                <p>Coba gunakan kata kunci nama yang lain.</p>
+            </div>
         </div>
     </section>
 </div>
+@endsection
+
+@section('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const searchInput = document.getElementById('penguji-schedule-name');
+        const resetButton = document.getElementById('penguji-schedule-reset');
+        const scheduleEntries = Array.from(document.querySelectorAll('.penguji-schedule-entry'));
+        const noResults = document.querySelector('.penguji-schedule-no-results');
+
+        const filterSchedules = function () {
+            const query = searchInput.value.trim().toLocaleLowerCase();
+            let visibleCount = 0;
+
+            scheduleEntries.forEach(function (entry) {
+                const name = (entry.dataset.scheduleName || '').toLocaleLowerCase();
+                const isVisible = name.includes(query);
+                entry.hidden = !isVisible;
+
+                if (isVisible) {
+                    visibleCount += 1;
+                }
+            });
+
+            noResults.hidden = scheduleEntries.length === 0 || visibleCount > 0;
+        };
+
+        scheduleEntries.forEach(function (entry) {
+            entry.addEventListener('click', function (event) {
+                if (!event.target.closest('a')) {
+                    window.location.href = entry.dataset.scheduleUrl;
+                }
+            });
+        });
+
+        searchInput.addEventListener('input', filterSchedules);
+        resetButton.addEventListener('click', function () {
+            searchInput.value = '';
+            filterSchedules();
+            searchInput.focus();
+        });
+    });
+</script>
 @endsection

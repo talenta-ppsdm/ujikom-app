@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\StatusJadwalCbtEnum;
 use App\Enums\StatusJadwalWawancaraEnum;
 use Illuminate\Http\Request;
 use App\Repositories\JadwalWawancaraRepository;
