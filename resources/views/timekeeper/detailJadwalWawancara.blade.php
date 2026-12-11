@@ -52,49 +52,20 @@
 <div class="col-12">
   <!-- DATA PESERTA -->
   <section class="ui-card mb-4" aria-label="Data peserta">
+      <!-- Nama Peserta -->
       <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-3">
-      <div class="d-flex align-items-center gap-3">
-          <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary-subtle text-primary p-3 fw-bold">#1</span>
-          <div>
-          <h2 class="h5 mb-1">{{ $peserta->nama }}</h2>
-          <span class="small text-muted">NIP. {{ $peserta->nip}}</span>
-          </div>
-      </div>
+        <div class="d-flex align-items-center gap-3">
+            <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary-subtle text-primary p-3 fw-bold">#1</span>
+            <div>
+              <h2 class="h5 mb-1">{{ $peserta->nama }}</h2>
+              <span class="small text-muted">NIP. {{ $peserta->nip}}</span>
+            </div>
+        </div>
       </div>
 
       <div class="row row-cols-1 row-cols-md-2 gx-md-4">
-      <div class="col">
-          <div class="d-flex gap-2 py-3 border-bottom">
-            <i class="bi bi-building text-muted" aria-hidden="true"></i>
-            <div>
-                <div class="small text-muted">Instansi</div>
-                <div class="fw-semibold">{{ ucwords($peserta->instansi) }}</div>
-            </div>
-          </div>
-          <div class="d-flex gap-2 py-3 border-bottom">
-            <i class="bi bi-person text-muted" aria-hidden="true"></i>
-            <div>
-                <div class="small text-muted">Jabatan</div>
-                <div class="fw-semibold">{{ ucwords($peserta->jabatan) }} · {{ ucwords($peserta->golongan) }}</div>
-            </div>
-          </div>
-          <div class="d-flex gap-2 py-3 border-bottom">
-            <i class="bi bi-hash text-muted" aria-hidden="true"></i>
-            <div>
-                <div class="small text-muted">Jenis Uji Kompetensi</div>
-                <div class="fw-semibold">{{ucwords($pemberkasan->tujuan_ujian)}}</div> 
-            </div>
-          </div>
-          <div class="d-flex gap-2 py-3 border-bottom">
-            <i class="bi bi-hash text-muted" aria-hidden="true"></i>
-            <div>
-                <div class="small text-muted">Online/Offline</div>
-                <div class="fw-semibold">{{ucwords($jadwalWawancara->metode)}}</div> 
-            </div>
-          </div>
-      </div>
-
-      <div class="col">
+        <div class="col">
+          <!-- Unit Kerja -->
           <div class="d-flex gap-2 py-3 border-bottom">
             <i class="bi bi-building text-muted" aria-hidden="true"></i>
             <div>
@@ -102,25 +73,63 @@
                 <div class="fw-semibold">{{ ucwords($peserta->unit) }}</div>
             </div>
           </div>
+          <!-- Jabatan Saat Ini -->
           <div class="d-flex gap-2 py-3 border-bottom">
-            <i class="bi bi-telephone text-muted" aria-hidden="true"></i>
+            <i class="bi bi-briefcase text-muted" aria-hidden="true"></i>
             <div>
-                <div class="small text-muted">No. Telepon</div>
-                <div class="fw-semibold">{{ $peserta->telepon }}</div>
+                <div class="small text-muted">Jabatan Saat ini</div>
+                <div class="fw-semibold">{{ ucwords($peserta->jabatan) }} · {{ ucwords($peserta->golongan) }}</div>
             </div>
           </div>
+          <!-- Tanggal wawancara -->
           <div class="d-flex gap-2 py-3 border-bottom">
             <i class="bi bi-calendar3 text-muted" aria-hidden="true"></i>
             <div>
-                <div class="small text-muted">Tanggal Daftar</div>
-                <div class="fw-semibold">{{ \Carbon\Carbon::parse($pemberkasan->tanggal_daftar)->translatedFormat('d F Y') }}</div>
+                <div class="small text-muted">Tanggal Wawancara</div>
+                <div class="fw-semibold">{{ \Carbon\Carbon::parse($jadwalWawancara->tanggal)->format('d M Y') }}</div> 
             </div>
           </div>
+          <!-- Nama Periode -->
           <div class="d-flex gap-2 py-3 border-bottom">
             <i class="bi bi-hash text-muted" aria-hidden="true"></i>
             <div>
                 <div class="small text-muted">Nama Periode</div>
                 <div class="fw-semibold">Gelombang {{$jadwalUjian->gelombang}} Tahun {{$jadwalUjian->tahun}}</div>
+            </div>
+          </div>
+      </div>
+
+      <div class="col">
+          <!-- Penilai Teknis -->
+          <div class="d-flex gap-2 py-3 border-bottom">
+            <i class="bi bi-person text-muted" aria-hidden="true"></i>
+            <div>
+                <div class="small text-muted">Penilai Teknis</div>
+                <div class="fw-semibold">{{ ucwords($jadwalWawancara->penguji->nama) }}</div>
+            </div>
+          </div>
+          <!-- Jabatan yang Dituju -->
+          <div class="d-flex gap-2 py-3 border-bottom">
+            <i class="bi bi-briefcase text-muted" aria-hidden="true"></i>
+            <div>
+                <div class="small text-muted">Jabatan yang Dituju</div>
+                <div class="fw-semibold">Penata Kelola Perumahan {{ ucwords($pemberkasan->tujuan_jenjang) }}</div>
+            </div>
+          </div>
+          <!-- Waktu Pelaksanaan -->
+          <div class="d-flex gap-2 py-3 border-bottom">
+            <i class="bi bi-clock text-muted" aria-hidden="true"></i>
+            <div>
+                <div class="small text-muted">Waktu Pelaksanaan</div>
+                <div class="fw-semibold">{{ $jadwalWawancara->jam_mulai }} - {{ $jadwalWawancara->jam_selesai }}</div>
+            </div>
+          </div>
+          <!-- Online/Ofline -->
+          <div class="d-flex gap-2 py-3 border-bottom">
+            <i class="bi bi-hash text-muted" aria-hidden="true"></i>
+            <div>
+                <div class="small text-muted">Online/Ofline</div>
+                <div class="fw-semibold">{{ ucfirst($jadwalWawancara->metode) }}</div>
             </div>
           </div>
       </div>
