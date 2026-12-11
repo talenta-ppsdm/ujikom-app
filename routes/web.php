@@ -133,7 +133,8 @@ Route::middleware('auth')->prefix('timekeeper')->name('timekeeper.')->group(func
     Route::get('/beranda', [DashboardTimekeeperController::class, 'index'])->name('dashboard-timekeeper.index');
 
     Route::get('/jadwal-wawancara', [JadwalWawancaraTimekeeperController::class, 'index'])->name('jadwal-wawancara.index');
-
+    Route::get('/jadwal-wawancara/{id}', [JadwalWawancaraTimekeeperController::class, 'edit'])->name('jadwal-wawancara.edit');
+    Route::put('/jadwal-wawancara/{id}/verifikasi-kehadiran', [JadwalWawancaraTimekeeperController::class, 'verifAttendace'])->name('jadwal-wawancara.verif-attendance.update');
 });
 
 Route::middleware('auth')->prefix('timekeeper')->name('timekeeper.')->group(function(){

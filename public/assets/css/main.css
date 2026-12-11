@@ -8264,7 +8264,8 @@ span.flatpickr-weekday {
     font-size: 1.35rem;
 }
 
-.interview-assessment-heading {
+.interview-assessment-heading,
+.attendance-verification-heading {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
@@ -8272,17 +8273,105 @@ span.flatpickr-weekday {
     margin-bottom: 1.25rem;
 }
 
-.interview-assessment-heading h2 {
+.interview-assessment-heading h2,
+.attendance-verification-heading h2 {
     font-size: 1.75rem;
 }
 
-.interview-assessment-heading p {
+.interview-assessment-heading p,
+.attendance-verification-heading p {
     font-size: 1rem;
 }
 
-.interview-assessment-section {
+.interview-assessment-section{
     padding: 1.25rem 0;
     border-top: 1px solid #e3e9f2;
+}
+
+.documentation-section {
+    padding-top: 1.5rem;
+    border-top: 1px solid #e3e9f2;
+}
+
+.documentation-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 999px;
+    background: #eef4ff;
+    color: #315b9a;
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.documentation-photo {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border-radius: 0.75rem;
+    background: #f1f4f8;
+}
+
+.documentation-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.2s ease;
+}
+
+.documentation-photo:hover img {
+    transform: scale(1.04);
+}
+
+.documentation-photo span {
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    padding: 0.3rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(17, 24, 39, 0.75);
+    color: #fff;
+    font-size: 0.75rem;
+}
+
+.documentation-upload {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.5rem;
+    border: 1px dashed #aab8ca;
+    border-radius: 0.875rem;
+    background: #f8faff;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.documentation-upload:hover {
+    border-color: #527bb8;
+    background: #f2f6ff;
+}
+
+.documentation-upload-icon {
+    display: grid;
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: 0.75rem;
+    place-items: center;
+    border-radius: 50%;
+    background: #e8effb;
+    color: #315b9a;
+    font-size: 1.5rem;
+}
+
+#documentation-preview img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 0.75rem;
+    object-fit: cover;
 }
 
 .interview-section-title {

@@ -92,7 +92,7 @@
           <td>
             <div class="d-flex justify-content-center gap-1">
                 <div class="d-flex justify-content-center gap-1">
-                  <a href="{{ route('penguji.jadwal-wawancara.edit', Crypt::encrypt($w->id)) }}" class="table-btn-action" title="Detail Jadwal Wawancara"><i class="bi bi-eye"></i></a>
+                  <a href="{{ route('timekeeper.jadwal-wawancara.edit', Crypt::encrypt($w->id)) }}" class="table-btn-action" title="Detail Jadwal Wawancara"><i class="bi bi-eye"></i></a>
                 </div>
             </div>
           </td>

@@ -14,10 +14,19 @@ class JadwalWawancara extends Model
         'jadwal_ujian_id',
         'tanggal',
         'jam_mulai',
+        'jam_mulai_aktual',
         'jam_selesai',
+        'jam_selesai_aktual',
         'metode',
         'lokasi_link',
-        'status'
+        'status',
+        'kehadiran_penguji',
+        'kehadiran_peserta',
+        'dokumentasi',
+    ];
+
+    protected $casts = [
+        'dokumentasi' => 'array',
     ];
 
     public function peserta()
