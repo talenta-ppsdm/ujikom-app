@@ -26,8 +26,9 @@
     $user = auth()->user();
 
     [$photo, $profilRoute] = match ($user?->role) { 
-        'admin'   => [$user?->admin?->foto, route('admin.profil')],
-        'penguji' => [$user?->penguji?->foto, route('penguji.profil')],
+        'admin'       => [$user?->admin?->foto, route('admin.profil')],
+        'penguji'     => [$user?->penguji?->foto, route('penguji.profil')],
+        'timekeeper'  => [$user?->timekeeper->foto, route('timekeeper.profil')],
         default   => [null, '#'],
     };
 

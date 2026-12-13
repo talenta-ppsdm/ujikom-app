@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Validation\Rule;
 use App\Enums\RoleUserEnum;
 use App\Repositories\AdminRepository;
 use App\Repositories\PengujiRepository;
+use App\Repositories\TimekeeperRepository;
 use App\Repositories\UserRepository;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -18,16 +20,19 @@ class ProfilController extends Controller
     protected AdminRepository $adminRepository;
     protected PengujiRepository $pengujiRepository;
     protected UserRepository $userRepository;
+    protected TimekeeperRepository $timekeeperRepository;
 
     public function __construct(
         AdminRepository $adminRepository,
         PengujiRepository $pengujiRepository,
-        UserRepository $userRepository
+        UserRepository $userRepository,
+        TimekeeperRepository $timekeeperRepository
     )
     {
         $this->adminRepository = $adminRepository;
         $this->pengujiRepository = $pengujiRepository;
         $this->userRepository = $userRepository;
+        $this->timekeeperRepository = $timekeeperRepository;
     }
 
     public function index()
@@ -40,6 +45,9 @@ class ProfilController extends Controller
         } elseif($user->role === RoleUserEnum::PENGUJI->value) {
             $penguji = $this->pengujiRepository->findByUserId($user->id);
             return view('penguji.profil', compact('penguji'));
+        } elseif($user->role === RoleUserEnum::TIMEKEEPER->value) {
+            $timekeeper = $this->timekeeperRepository->findByUserId($user->id);
+            return view('timekeeper.profil', compact('timekeeper'));
         } else {
             abort(403, 'Unauthorized action.');
         }
@@ -47,7 +55,7 @@ class ProfilController extends Controller
 
     public function update(Request $request, string $encryptedId)
     {
-        $id = Crypt::decrypt($encryptedId); //ini id admin/penguji
+        $id = Crypt::decrypt($encryptedId); //ini id admin/penguji/timekeeper
         $role = Auth::user()?->role;
 
         $baseRules = [
@@ -92,6 +100,13 @@ class ProfilController extends Controller
                 'messages'      => [],
                 
             ],
+            RoleUserEnum::TIMEKEEPER->value => [
+                'repository'    => $this->timekeeperRepository,
+                'redirectRoute' => 'timekeeper.profil',
+                'rules'         => [],
+                'messages'      => [],
+                
+            ],
             default => abort(403, 'Unauthorized action.'),
         };
 
@@ -101,23 +116,39 @@ class ProfilController extends Controller
         );
 
         $userProfile = $roleConfig['repository']->find($id);
+        $userModel   = $userProfile->user;
+
+        $uniqueRules = [];
+        $userUpdates = [];
 
         // Update users table
-        if($validatedData['email'] !== $userProfile->user->email || 
-            $validatedData['nama'] !== $userProfile->user->name || 
-            $validatedData['nip'] !== $userProfile->user->nip)
-        {
-            $request->validate([
-                'email' => 'unique:users,email,' . $userProfile->user->id,
-                'nip'   => 'unique:users,nip,' . $userProfile->user->id,
-                'nama'  => 'unique:users,name,' . $userProfile->user->id,
+        if ($validatedData['email'] !== $userModel->email) {
+            $uniqueRules['email'] = [
+                Rule::unique('users', 'email')->ignore($userModel->getKey(), $userModel->getKeyName()),
+            ];
+            $userUpdates['email'] = $validatedData['email'];
+        }
+    
+        if ($validatedData['nip'] !== $userModel->nip) {
+            $uniqueRules['nip'] = [
+                Rule::unique('users', 'nip')->ignore($userModel->getKey(), $userModel->getKeyName()),
+            ];
+            $userUpdates['nip'] = $validatedData['nip'];
+        }
+    
+        if ($validatedData['nama'] !== $userModel->name) {
+            $userUpdates['name'] = $validatedData['nama'];
+        }
+    
+        if (! empty($uniqueRules)) {
+            $request->validate($uniqueRules, [
+                'email.unique' => 'Email sudah digunakan oleh akun lain.',
+                'nip.unique'   => 'NIP sudah digunakan oleh akun lain.',
             ]);
-
-            $userProfile->user->update([
-                'email' => $validatedData['email'],
-                'name'  => $validatedData['nama'],
-                'nip'   => $validatedData['nip'],
-            ]);
+        }
+    
+        if (! empty($userUpdates)) {
+            $userModel->update($userUpdates);
         }
 
         // Update admin/penguji table
@@ -150,6 +181,11 @@ class ProfilController extends Controller
                 'repository'    => $this->adminRepository,
                 'redirectRoute' => 'admin.profil',
                 'imagePath'      => 'admin/profil',
+            ],
+            RoleUserEnum::TIMEKEEPER->value => [
+                'repository'    => $this->timekeeperRepository,
+                'redirectRoute' => 'timekeeper.profil',
+                'imagePath'      => 'timekeeper/profil',
             ],
             default => abort(403, 'Unauthorized action.'),
         };

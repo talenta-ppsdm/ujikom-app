@@ -132,6 +132,10 @@ Route::middleware('auth')->prefix('penguji')->name('penguji.')->group(function()
 Route::middleware('auth')->prefix('timekeeper')->name('timekeeper.')->group(function(){
     Route::get('/beranda', [DashboardTimekeeperController::class, 'index'])->name('dashboard-timekeeper.index');
 
+    Route::get('/profil', [ProfilController::class, 'index'])->name('profil');
+    Route::put('/profil/{id}', [ProfilController::class, 'update'])->name('profil.update');
+    Route::put('/profil/{id}/foto', [ProfilController::class, 'updatePhoto'])->name('profil.photo');
+
     Route::get('/jadwal-wawancara', [JadwalWawancaraTimekeeperController::class, 'index'])->name('jadwal-wawancara.index');
     Route::get('/jadwal-wawancara/{id}', [JadwalWawancaraTimekeeperController::class, 'edit'])->name('jadwal-wawancara.edit');
     Route::put('/jadwal-wawancara/{id}/verifikasi-kehadiran', [JadwalWawancaraTimekeeperController::class, 'verifAttendace'])->name('jadwal-wawancara.verif-attendance.update');
