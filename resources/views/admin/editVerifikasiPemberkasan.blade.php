@@ -150,6 +150,8 @@
         ['key' => 'sk-jabatan', 'label' => 'SK Jabatan', 'path' => $pemberkasan->file_sk_jabatan],
         ['key' => 'sk-golongan', 'label' => 'SK Golongan', 'path' => $pemberkasan->file_sk_golongan],
         ['key' => 'portofolio', 'label' => 'Portofolio', 'path' => $pemberkasan->file_portofolio],
+        ['key' => 'praasesmen', 'label' => 'Pra-Asesment', 'path' => $pemberkasan->file_praasesmen],
+        ['key' => 'paparan', 'label' => 'Paparan', 'path' => $pemberkasan->file_paparan],
       ];
     @endphp
     <div class="d-flex flex-column gap-2">

@@ -54,9 +54,11 @@ class VerifikasiPemberkasanController extends Controller
         abort_unless(Auth::user()->role === RoleUserEnum::ADMIN->value, 403);
 
         $field = match ($document) {
-            'sk-golongan' => 'file_sk_golongan',
-            'sk-jabatan' => 'file_sk_jabatan',
-            'portofolio' => 'file_portofolio',
+            'sk-golongan'   => 'file_sk_golongan',
+            'sk-jabatan'    => 'file_sk_jabatan',
+            'portofolio'    => 'file_portofolio',
+            'praasesmen'    => 'file_praasesmen',
+            'paparan'       => 'file_paparan',
             default => abort(404),
         };
 
