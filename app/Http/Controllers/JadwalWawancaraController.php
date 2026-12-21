@@ -43,17 +43,29 @@ class JadwalWawancaraController extends Controller
         $wawancara = $this->jadwalWawancaraRepository->all();
 
         $activeJadwalUjian = $this->jadwalUjianRepository->getActiveSchedule();
+        $matrixWawancara = $activeJadwalUjian
+            ? $this->jadwalWawancaraRepository
+                ->getByJadwalUjian($activeJadwalUjian->id)
+                ->with(['peserta', 'penguji'])
+                ->get()
+            : collect();
+        $matrixSesi = $matrixWawancara
+            ->unique('tanggal')
+            ->sortBy('tanggal')
+            ->values();
 
         $peserta = $this->pesertaRepository->all();
         $penguji = $this->pengujiRepository->all();
         $timekeeper = $this->timekeeperRepository->all();
 
         return view('/admin/jadwalWawancara', compact(
-            'wawancara', 
-            'peserta', 
+            'wawancara',
+            'peserta',
             'penguji',
             'timekeeper',
-            'activeJadwalUjian'
+            'activeJadwalUjian',
+            'matrixWawancara',
+            'matrixSesi'
         ));
     }
 

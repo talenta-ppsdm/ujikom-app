@@ -40,6 +40,7 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function(){
     Route::get('/dashboard', [DashboardAdminController::class, 'index'])->name('dashboard');
+    Route::view('/panduan-ui', 'admin.panduanUi')->name('panduan-ui');
 
     Route::get('/profil', [ProfilController::class, 'index'])->name('profil');
     Route::put('/profil/{id}', [ProfilController::class, 'update'])->name('profil.update');

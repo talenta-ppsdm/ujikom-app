@@ -89,7 +89,7 @@ class UserSeeder extends Seeder
                 'nip' => '198706092025063857', 
             ],
             [
-                'nama'              => 'Puteri Aulia',
+                'nama'              => 'Andra Zulfi, S.T., M.PWK.',
                 'golongan'          => 'IVa',
                 'jabatan'           => 'Penata Kelola Perumahan Hali Madya',
                 'unit'              => 'Direktorat Pembiayaan Lahan',

@@ -79,7 +79,7 @@ class DashboardAdminController extends Controller
             [
                 'label' => 'Penguji Aktif',
                 'value' => $this->pengujiRepository->all()->count(),
-                'icon' => 'bi-person-check',
+                'icon' => 'bi-person',
                 'link' => route('admin.penguji.index'),
                 'link_label' => 'Lihat data penguji',
             ],

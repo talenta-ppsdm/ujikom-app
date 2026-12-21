@@ -4272,11 +4272,23 @@ body.ui-confirm-open {
 }
 
 .pendaftar-terbaru {
+    display: flex;
+    flex-direction: column;
     padding: 2rem;
     border: 1px solid #e6e9f0;
     border-radius: 24px;
     background: #fff;
     box-shadow: 0 2px 6px rgb(15 23 42 / 4%);
+}
+
+.pendaftar-terbaru-list {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+}
+
+.pendaftar-terbaru-empty-state {
+    flex: 1 1 auto;
 }
 
 .dashboard-card-header {
@@ -4396,6 +4408,7 @@ body.ui-confirm-open {
 
     .dashboard-matched-card-column > .card {
         width: 100%;
+        flex: 1 1 auto;
     }
 }
 
@@ -6304,6 +6317,10 @@ span.flatpickr-weekday {
     gap: 0.375rem;
     max-height: 220px;
     overflow-y: auto;
+}
+
+#mockPesertaList {
+    max-height: 200px;
 }
 
 .recipient-person {
@@ -8571,6 +8588,276 @@ span.flatpickr-weekday {
 
     .interview-assessment-actions,
     .interview-assessment-actions .btn-custom {
+        width: 100%;
+    }
+}
+
+/* Interview schedule matrix */
+.jadwal-wawancara-page {
+    --schedule-ink: var(--brand-forest-dark);
+    --schedule-muted: var(--text-muted-green);
+    --schedule-line: var(--border-light);
+}
+
+.schedule-tabs {
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    margin-bottom: 1.75rem;
+    border: 1px solid var(--schedule-line);
+    border-radius: var(--radius-lg);
+    background: var(--card-background);
+}
+
+.schedule-tab {
+    padding: 0.65rem 1rem;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--schedule-muted);
+    font-weight: 700;
+}
+
+.schedule-tab.active {
+    background: var(--brand-forest-medium);
+    color: #fff;
+}
+
+.matrix-toolbar,
+.matrix-filters,
+.matrix-summary-actions {
+    display: flex;
+    align-items: center;
+}
+
+.matrix-toolbar {
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.matrix-filters,
+.matrix-summary-actions {
+    gap: 0.6rem;
+}
+
+.matrix-date-filter,
+.matrix-date-chip,
+.matrix-count {
+    min-height: 2.65rem;
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--schedule-line);
+    border-radius: 50rem;
+    background: var(--card-background);
+    color: var(--schedule-ink);
+    font-size: 0.88rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.matrix-date-filter {
+    min-width: 11.5rem;
+    border-radius: var(--radius-md);
+}
+
+.matrix-date-chip {
+    cursor: pointer;
+}
+
+.matrix-date-chip:hover,
+.matrix-date-chip.is-active {
+    border-color: var(--brand-forest-medium);
+    background: var(--bs-body-bg);
+}
+
+.matrix-count {
+    display: inline-flex;
+    align-items: center;
+    border-radius: var(--radius-md);
+    color: var(--schedule-muted);
+}
+
+.matrix-add-button {
+    min-height: 3rem;
+    padding: 0.65rem 1.15rem;
+    white-space: nowrap;
+}
+
+.matrix-card {
+    overflow: hidden;
+    border: 1px solid var(--schedule-line);
+    border-radius: var(--radius-xl);
+    background: var(--card-background);
+    box-shadow: var(--shadow-sm);
+}
+
+.matrix-scroll {
+    overflow-x: auto;
+}
+
+.assessor-matrix {
+    width: 100%;
+    min-width: 780px;
+    border-collapse: separate;
+    border-spacing: 0;
+    color: var(--schedule-ink);
+}
+
+.assessor-matrix th,
+.assessor-matrix td {
+    border-right: 1px solid var(--schedule-line);
+    border-bottom: 1px solid var(--schedule-line);
+}
+
+.assessor-matrix tr > :last-child {
+    border-right: 0;
+}
+
+.assessor-matrix tbody tr:last-child > * {
+    border-bottom: 0;
+}
+
+.assessor-heading {
+    width: 252px;
+    min-width: 252px;
+    padding: 1.1rem 1.2rem;
+    background: var(--bs-body-bg);
+    color: var(--schedule-muted);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    vertical-align: bottom;
+}
+
+.session-heading {
+    min-width: 300px;
+    height: 102px;
+    padding: 1rem;
+    border-color: rgb(255 255 255 / 12%) !important;
+    background: var(--brand-forest-dark);
+    color: #fff;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.session-date,
+.session-number,
+.session-time {
+    display: block;
+}
+
+.session-date {
+    margin-bottom: 0.45rem;
+    font-size: 0.86rem;
+    font-weight: 800;
+}
+
+.session-number {
+    margin-bottom: 0.1rem;
+    color: #bfdbfe;
+    font-size: 0.73rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.session-time {
+    font-size: 0.91rem;
+    font-weight: 800;
+}
+
+.assessor-name {
+    width: 252px;
+    min-width: 252px;
+    padding: 1.2rem;
+    background: var(--bs-body-bg);
+    font-size: 0.91rem;
+    font-weight: 700;
+    text-align: left;
+    vertical-align: top;
+}
+
+.matrix-cell {
+    width: 300px;
+    min-width: 300px;
+    padding: 0.75rem;
+    vertical-align: top;
+}
+
+.assigned-peserta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    min-height: 2rem;
+    padding: 0.3rem 0.6rem;
+    border-left: 3px solid var(--brand-lime);
+    border-radius: var(--radius-sm);
+    background: var(--bs-body-bg);
+    font-size: 0.86rem;
+    font-weight: 700;
+}
+
+.list-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+}
+
+.list-title {
+    margin: 0;
+    color: var(--text-main);
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.list-description,
+.mock-modal-context {
+    margin: 0.25rem 0 0;
+    color: var(--schedule-muted);
+    font-size: 0.85rem;
+}
+
+@media (max-width: 900px) {
+    .matrix-toolbar,
+    .matrix-filters,
+    .matrix-summary-actions {
+        align-items: stretch;
+        flex-wrap: wrap;
+    }
+
+    .matrix-summary-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .matrix-date-chip {
+        white-space: normal;
+    }
+}
+
+@media (max-width: 575px) {
+    .schedule-tabs {
+        display: flex;
+        width: 100%;
+    }
+
+    .schedule-tab {
+        flex: 1;
+        padding-inline: 0.5rem;
+        font-size: 0.83rem;
+    }
+
+    .matrix-summary-actions,
+    .list-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .matrix-add-button,
+    .list-toolbar .btn-custom {
         width: 100%;
     }
 }

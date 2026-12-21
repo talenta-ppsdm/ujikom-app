@@ -46,6 +46,26 @@
 @endsection
 
 @section('content')
+<!-- Filter Section -->
+<div class="card">
+  <div class="card-header">
+    <span class="card-header text-muted">Filter Data</span>
+  </div>
+  <div class="card-body">
+    <div class="row">
+      <div class="col-3">
+        <input
+            id="timekeeper-schedule-name"
+            type="search"
+            placeholder="Ketik nama peserta..."
+            autocomplete="off"
+        >
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Table data section -->
 <div class="table-card-custom">
   <div class="table-responsive">
     <table id="dataTable" class="table-custom w-100" data-datatable data-datatable-page-length="10">

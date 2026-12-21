@@ -15,7 +15,7 @@
 <div class="col-12">
     <div class="row g-4 dashboard-stats">
         @foreach ($stats as $stat)
-            <div class="col-12 col-md-4 col-xl-2">
+            <div class="col-12 col-md-4 col-xl-4">
                 <article class="card dashboard-stat-card">
                     <div class="dashboard-stat-content">
                         <div>
@@ -39,26 +39,33 @@
 </div>
 
 <!-- Grafik Statistik Pendaftar Uji Kompetensi -->
-<div class="col-8">
+<div class="col-12 col-lg-8">
     <div class="card">
         <div class="card-header">
             <h3 class="card-title">Statistik Pendaftar Uji Kompetensi</h3>
         </div>
         <div class="card-body">
-            <div id="chart-hasil-ujian"></div>
+            <div
+                id="chart-hasil-ujian"
+                data-categories="{{ json_encode($labelUjian) }}"
+                data-series="{{ json_encode($jumlahPendaftar) }}"
+            ></div>
         </div>
     </div>
 </div>
 <!-- END Grafik Statistik Pendaftar Uji Kompetensi -->
 
 <!-- Grafik Status verifikasi Berkas -->
-<div class="col-4">
+<div class="col-12 col-lg-4">
     <div class="card">
         <div class="card-header">
             <h3 class="card-title">Statistik Verifikasi Berkas</h3>
         </div>
         <div class="card-body">
-            <div id="chart-status-verifikasi"></div>
+            <div
+                id="chart-status-verifikasi"
+                data-chart-data="{{ json_encode($jumlahVerifikasiBerkas) }}"
+            ></div>
         </div>
     </div>
 </div>
@@ -88,7 +95,11 @@
                     </span>
                 </div>
             @empty
-                <p class="pendaftar-terbaru-empty">Belum ada pendaftaran terbaru.</p>
+                <div class="examiner-empty-schedule pendaftar-terbaru-empty-state" role="status">
+                    <i class="bi bi-people" aria-hidden="true"></i>
+                    <h2>Belum ada pendaftar terbaru.</h2>
+                    <p>Data akan tampil setelah peserta mendaftar.</p>
+                </div>
             @endforelse
         </div>
     </div>
@@ -139,10 +150,12 @@
 <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 
 <script>
-    const pendaftarUjianLebel = {!! json_encode($labelUjian) !!};
-    const pendaftarUjianData = {!! json_encode($jumlahPendaftar) !!};
-    
-    const verifikasiRaw = {!! json_encode($jumlahVerifikasiBerkas) !!};
+    const hasilUjianElement = document.getElementById('chart-hasil-ujian');
+    const pendaftarUjianLabel = JSON.parse(hasilUjianElement.dataset.categories);
+    const pendaftarUjianData = JSON.parse(hasilUjianElement.dataset.series);
+
+    const verifikasiElement = document.getElementById('chart-status-verifikasi');
+    const verifikasiRaw = JSON.parse(verifikasiElement.dataset.chartData);
     const verifikasiValues = Object.values(verifikasiRaw); 
     const verifikasiLabels = Object.keys(verifikasiRaw);   
 
@@ -162,11 +175,25 @@
             colors: ['#0d6efd'],
             dataLabels: { enabled: false },
             xaxis: {
-                categories: pendaftarUjianLebel,
+                categories: pendaftarUjianLabel,
             },
             yaxis: {
                 title: { text: 'Total Pendaftar' }
-            }
+            },
+            responsive: [
+                {
+                    breakpoint: 576,
+                    options: {
+                        chart: { height: 300 },
+                        xaxis: {
+                            labels: {
+                                rotate: -45,
+                                hideOverlappingLabels: true
+                            }
+                        }
+                    }
+                }
+            ]
         };
         var chartHasilUjian = new ApexCharts(document.querySelector("#chart-hasil-ujian"), hasilUjianChart);
         chartHasilUjian.render();
@@ -189,10 +216,13 @@
            },
        
            responsive: [{
-               breakpoint: 480,
+               breakpoint: 576,
                options: {
-                   chart: { width: 200 },
-                   legend: { position: 'bottom' }
+                   chart: { height: 300 },
+                   legend: {
+                       position: 'bottom',
+                       fontSize: '12px'
+                   }
                }
            }]
        };
