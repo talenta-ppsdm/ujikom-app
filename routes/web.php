@@ -79,6 +79,8 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function(){
     Route::put('/jadwal-wawancara/{id}', [JadwalWawancaraController::class, 'update'])->name('jadwal-wawancara.update');
     Route::delete('/jadwal-wawancara/{id}', [JadwalWawancaraController::class, 'destroy'])->name('jadwal-wawancara.destroy');
     
+    Route::get('/pengumuman/peserta-selected', [PengumumanController::class, 'selectedPeserta'])->name('pengumuman.peserta-selected');
+    Route::get('/pengumuman/peserta-search', [PengumumanController::class, 'searchPeserta'])->name('pengumuman.peserta-search');
     Route::get('/pengumuman', [PengumumanController::class, 'index'])->name('pengumuman.index');
     Route::post('/pengumuman', [PengumumanController::class, 'store'])->name('pengumuman.store');
     Route::put('/pengumuman/{id}', [PengumumanController::class, 'update'])->name('pengumuman.update');

@@ -31,6 +31,16 @@
           </button>
         </div>
     @endif
+
+    @if($errors->any())
+        <div class="alert alert-custom alert-custom-danger mt-3 w-100" role="alert">
+          <i class="bi bi-exclamation-triangle-fill alert-custom-icon" aria-hidden="true"></i>
+          <div class="alert-custom-content">{{ $errors->first() }}</div>
+          <button type="button" class="alert-custom-close" data-bs-dismiss="alert" aria-label="Tutup">
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+          </button>
+        </div>
+    @endif
 </div>
 @endsection
 
@@ -148,7 +158,7 @@
                </div>
 
                <!-- Content Modal -->
-               <form action="{{ route('admin.pengumuman.update', Crypt::encrypt($p->id)) }}" method="POST">
+               <form id="editPengumumanForm-{{ $p->id }}" action="{{ route('admin.pengumuman.update', Crypt::encrypt($p->id)) }}" method="POST">
                @csrf 
                @method('PUT')
                  <div class="modal-body">
@@ -175,41 +185,56 @@
 
                       <!-- Penerima Pengumuman -->
                       <div class="col-md-12">
-                        <div class="recipient-target">
+                        @php($selectedPesertaIds = $p->penerima->pluck('peserta_id')->all())
+                        @php($allPesertaSelected = $allPesertaCount > 0 && count($selectedPesertaIds) === $allPesertaCount)
+                        <div
+                          class="recipient-target"
+                          data-recipient-picker
+                          data-form-id="editPengumumanForm-{{ $p->id }}"
+                          data-search-url="{{ route('admin.pengumuman.peserta-search') }}"
+                          data-selected-url="{{ route('admin.pengumuman.peserta-selected') }}"
+                          data-total-count="{{ $allPesertaCount }}"
+                          data-select-all="{{ $allPesertaSelected ? 'true' : 'false' }}"
+                          data-selected-ids="{{ json_encode($allPesertaSelected ? [] : $selectedPesertaIds) }}">
                           <div class="recipient-target-label">Penerima Pengumuman</div>
                           <div class="recipient-picker">
                             <div class="recipient-picker-panel">
                               <div class="recipient-search">
                                 <i class="bi bi-search" aria-hidden="true"></i>
-                                <input type="search" placeholder="Cari nama, NIP, atau email peserta..." autocomplete="off">
+                                <input
+                                  type="search"
+                                  data-recipient-search
+                                  placeholder="Cari nama, NIP, atau email peserta..."
+                                  autocomplete="off"
+                                  aria-label="Cari nama, NIP, atau email peserta">
                               </div>
 
                               <div class="recipient-picker-toolbar">
                                 <span class="recipient-picker-count" aria-live="polite">
-                                  <span>0</span> peserta dipilih
+                                  <span data-recipient-count>{{ $p->penerima_count }}</span> peserta dipilih
                                 </span>
-                                <button type="button" class="recipient-select-all select-all-btn">Pilih Semua</button>
+                                <button type="button" class="recipient-select-all" data-recipient-select-all aria-pressed="false">
+                                  Pilih Semua Peserta
+                                </button>
                               </div>
 
-                              <div class="recipient-list">
-                                @forelse($allPeserta as $itemPeserta)
-                                @php
-                                  $selectedPesertaIds = $p->penerima->pluck('peserta_id')->toArray();
-                                  $isPesertaChecked = in_array($itemPeserta->id, $selectedPesertaIds);
-                                @endphp
-                                  <label class="recipient-person" data-search="{{ strtolower($itemPeserta->nama . ' ' . $itemPeserta->nip . ' ' . $itemPeserta->email) }}">
-                                    <input type="checkbox" name="peserta_ids[]" value="{{ $itemPeserta->id }}" {{ $isPesertaChecked ? 'checked' : '' }}>
-                                    <span class="recipient-person-copy">
-                                      <span class="recipient-person-name">{{ $itemPeserta->nama }}</span>
-                                      <span class="recipient-person-email">NIP. {{ $itemPeserta->nip }} · {{ $itemPeserta->email }}</span>
-                                    </span>
-                                  </label>
-                                @empty
-                                  <p class="recipient-list-empty">Belum ada data peserta.</p>
-                                @endforelse
+                              <div class="recipient-list" data-recipient-results hidden></div>
+                              <p class="recipient-list-empty" data-recipient-status aria-live="polite">
+                                Ketik minimal 2 karakter untuk mencari peserta.
+                              </p>
+                              <div class="recipient-selected-target">
+                                <div class="recipient-target-label">Peserta terpilih</div>
+                                <div class="recipient-list" data-recipient-selected-list hidden></div>
+                                <p class="recipient-list-empty" data-recipient-selected-empty aria-live="polite">
+                                  Belum ada peserta dipilih.
+                                </p>
+                                <button type="button" class="recipient-select-all" data-recipient-selected-more hidden>
+                                  Tampilkan penerima lainnya
+                                </button>
                               </div>
                             </div>
                           </div>
+                          <input type="hidden" name="select_all" value="{{ $allPesertaSelected ? '1' : '0' }}" data-recipient-all-input form="editPengumumanForm-{{ $p->id }}">
                         </div>
                       </div>
                     </div>
@@ -241,7 +266,7 @@
       </div>
 
       <!-- Content Modal -->
-      <form action="{{ route('admin.pengumuman.store') }}" method="POST">
+      <form id="createPengumumanForm" action="{{ route('admin.pengumuman.store') }}" method="POST">
         @csrf 
         <div class="modal-body">
           <div class="row g-3">
@@ -271,40 +296,54 @@
 
             <!-- Penerima Pengumuman -->
             <div class="col-md-12">
-                <div class="recipient-target">
+                <div
+                  class="recipient-target"
+                  data-recipient-picker
+                  data-form-id="createPengumumanForm"
+                  data-search-url="{{ route('admin.pengumuman.peserta-search') }}"
+                  data-selected-url="{{ route('admin.pengumuman.peserta-selected') }}"
+                  data-total-count="{{ $allPesertaCount }}"
+                  data-select-all="false"
+                  data-selected-ids="[]">
                     <div class="recipient-target-label">Penerima Pengumuman</div>
                     <div class="recipient-picker">
                         <div class="recipient-picker-panel">
                             <div class="recipient-search">
                                 <i class="bi bi-search" aria-hidden="true"></i>
-                                <input type="search" placeholder="Cari nama, NIP, atau email peserta..." autocomplete="off">
+                                <input
+                                  type="search"
+                                  data-recipient-search
+                                  placeholder="Cari nama, NIP, atau email peserta..."
+                                  autocomplete="off"
+                                  aria-label="Cari nama, NIP, atau email peserta">
                             </div>
 
                             <div class="recipient-picker-toolbar">
                                 <span class="recipient-picker-count" aria-live="polite">
-                                    <span>0</span> peserta dipilih
+                                    <span data-recipient-count>0</span> peserta dipilih
                                 </span>
-                                <button type="button" class="recipient-select-all select-all-btn">
-                                    Pilih Semua
+                                <button type="button" class="recipient-select-all" data-recipient-select-all aria-pressed="false">
+                                    Pilih Semua Peserta
                                 </button>
                             </div>
 
-                            <div class="recipient-list">
-                                @forelse($allPeserta as $peserta)
-                                    <label class="recipient-person" data-search="{{ strtolower($peserta->nama . ' ' . $peserta->nip . ' ' . $peserta->email) }}">
-                                        <input type="checkbox" name="peserta_ids[]" value="{{ $peserta->id }}">
-                                        <span class="recipient-person-copy">
-                                            <span class="recipient-person-name">{{ $peserta->nama }}</span>
-                                            <span class="recipient-person-email">NIP. {{ $peserta->nip }} · {{ $peserta->email }}</span>
-                                        </span>
-                                    </label>
-                                @empty
-                                    <p class="recipient-list-empty">Belum ada data peserta.</p>
-                                @endforelse
+                            <div class="recipient-list" data-recipient-results hidden></div>
+                            <p class="recipient-list-empty" data-recipient-status aria-live="polite">
+                                Ketik minimal 2 karakter untuk mencari peserta.
+                            </p>
+                            <div class="recipient-selected-target">
+                                <div class="recipient-target-label">Peserta terpilih</div>
+                                <div class="recipient-list" data-recipient-selected-list hidden></div>
+                                <p class="recipient-list-empty" data-recipient-selected-empty aria-live="polite">
+                                    Belum ada peserta dipilih.
+                                </p>
+                                <button type="button" class="recipient-select-all" data-recipient-selected-more hidden>
+                                    Tampilkan penerima lainnya
+                                </button>
                             </div>
                         </div>
                     </div>
-
+                    <input type="hidden" name="select_all" value="0" data-recipient-all-input form="createPengumumanForm">
                 </div>
             </div>      
 
@@ -323,43 +362,287 @@
 @section('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-  document.querySelectorAll('.recipient-target').forEach((targetGroup) => {
-    const pesertaSearch = targetGroup.querySelector('input[type="search"]');
-    const recipientPeople = targetGroup.querySelectorAll('.recipient-person');
-    const selectedPesertaCount = targetGroup.querySelector('.recipient-picker-count span');
-    const selectAllBtn = targetGroup.querySelector('.select-all-btn');
+  document.querySelectorAll('[data-recipient-picker]').forEach((picker) => {
+    const searchInput = picker.querySelector('[data-recipient-search]');
+    const results = picker.querySelector('[data-recipient-results]');
+    const status = picker.querySelector('[data-recipient-status]');
+    const count = picker.querySelector('[data-recipient-count]');
+    const selectedList = picker.querySelector('[data-recipient-selected-list]');
+    const selectedEmpty = picker.querySelector('[data-recipient-selected-empty]');
+    const selectedMore = picker.querySelector('[data-recipient-selected-more]');
+    const selectAllButton = picker.querySelector('[data-recipient-select-all]');
+    const selectAllInput = picker.querySelector('[data-recipient-all-input]');
+    const form = document.getElementById(picker.dataset.formId);
+    if (!form) throw new Error('Formulir penerima pengumuman tidak ditemukan.');
+    const totalCount = Number(picker.dataset.totalCount || 0);
+    const selectedIds = new Set(JSON.parse(picker.dataset.selectedIds || '[]').map(String));
+    const participantsById = new Map();
+    const excludedIds = new Set();
+    let selectedOrder = Array.from(selectedIds);
+    let selectAll = picker.dataset.selectAll === 'true';
+    let selectedDisplayLimit = 20;
+    let loadingSelected = false;
+    let selectedLoadError = '';
+    let debounceTimer;
+    let activeRequest;
+    let requestSequence = 0;
 
-    const updateSelection = () => {
-      const selectedCount = targetGroup.querySelectorAll('.recipient-person input:checked').length;
-      if (selectedPesertaCount) selectedPesertaCount.textContent = selectedCount;
+    const selectedCount = () => selectAll ? totalCount - excludedIds.size : selectedIds.size;
+
+    const syncRecipientInputs = () => {
+      selectAllInput.value = selectAll ? '1' : '0';
+      form.querySelectorAll('[data-recipient-submission-input]').forEach((input) => input.remove());
+
+      const values = selectAll
+        ? Array.from(excludedIds, (id) => ['peserta_exclude_ids[]', id])
+        : Array.from(selectedIds, (id) => ['peserta_ids[]', id]);
+
+      values.forEach(([name, value]) => {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = name;
+        input.value = value;
+        input.dataset.recipientSubmissionInput = '';
+        form.appendChild(input);
+      });
     };
 
-    pesertaSearch?.addEventListener('input', () => {
-      const searchTerm = pesertaSearch.value.trim().toLowerCase();
+    const createPersonRow = (participant, checked, onChange) => {
+      const label = document.createElement('label');
+      label.className = 'recipient-person';
 
-      recipientPeople.forEach((person) => {
-        const searchData = person.dataset.search || '';
-        person.hidden = !searchData.includes(searchTerm);
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.value = participant.id;
+      checkbox.checked = checked;
+      checkbox.addEventListener('change', () => onChange(checkbox.checked));
+
+      const copy = document.createElement('span');
+      copy.className = 'recipient-person-copy';
+
+      const name = document.createElement('span');
+      name.className = 'recipient-person-name';
+      name.textContent = participant.nama;
+
+      const details = document.createElement('span');
+      details.className = 'recipient-person-email';
+      details.textContent = `NIP. ${participant.nip}${participant.email ? ` · ${participant.email}` : ''}`;
+
+      copy.append(name, details);
+      label.append(checkbox, copy);
+      return label;
+    };
+
+    const renderSelected = () => {
+      selectedList.replaceChildren();
+
+      if (selectAll) {
+        selectedList.hidden = true;
+        selectedEmpty.hidden = false;
+        selectedEmpty.textContent = excludedIds.size
+          ? `Semua peserta dipilih kecuali ${excludedIds.size} peserta yang tidak dicentang.`
+          : `Semua ${totalCount} peserta dipilih.`;
+        selectedMore.hidden = true;
+        return;
+      }
+
+      const idsToShow = selectedOrder
+        .filter((id) => selectedIds.has(id))
+        .slice(0, selectedDisplayLimit);
+      const participants = idsToShow
+        .map((id) => participantsById.get(id))
+        .filter(Boolean);
+
+      participants.forEach((participant) => {
+        selectedList.appendChild(createPersonRow(participant, true, (checked) => {
+          if (checked) return;
+          selectedIds.delete(String(participant.id));
+          selectedOrder = selectedOrder.filter((id) => id !== String(participant.id));
+          updateSelection();
+        }));
       });
-    });
 
-    targetGroup.querySelectorAll('.recipient-person input').forEach((checkbox) => {
-      checkbox.addEventListener('change', updateSelection);
-    });
+      selectedList.hidden = participants.length === 0;
+      selectedEmpty.hidden = participants.length > 0;
+      if (selectedIds.size === 0) {
+        selectedEmpty.textContent = 'Belum ada peserta dipilih.';
+      } else if (participants.length === 0) {
+        selectedEmpty.textContent = loadingSelected
+          ? 'Memuat peserta terpilih...'
+          : selectedLoadError || 'Data peserta terpilih belum dimuat.';
+      }
 
-    if (selectAllBtn) {
-      selectAllBtn.addEventListener('click', () => {
-        const visibleCheckboxes = Array.from(targetGroup.querySelectorAll('.recipient-person:not([hidden]) input'));
-        const allChecked = visibleCheckboxes.every(cb => cb.checked);
+      selectedMore.hidden = selectedIds.size <= selectedDisplayLimit;
+      selectedMore.disabled = loadingSelected;
+      selectedMore.textContent = loadingSelected
+        ? 'Memuat peserta...'
+        : `Tampilkan penerima lainnya (${Math.max(0, selectedIds.size - selectedDisplayLimit)})`;
+    };
 
-        visibleCheckboxes.forEach(cb => {
-          cb.checked = !allChecked;
+    const updateSelection = () => {
+      const currentCount = selectedCount();
+      count.textContent = currentCount;
+      selectAllButton.textContent = currentCount === totalCount && totalCount > 0
+        ? 'Batalkan Pilihan'
+        : 'Pilih Semua Peserta';
+      selectAllButton.setAttribute('aria-pressed', String(totalCount > 0 && currentCount === totalCount));
+      selectAllButton.disabled = totalCount === 0;
+      syncRecipientInputs();
+
+      results.querySelectorAll('input[type="checkbox"]').forEach((checkbox) => {
+        const id = String(checkbox.value);
+        checkbox.checked = selectAll ? !excludedIds.has(id) : selectedIds.has(id);
+      });
+
+      if (currentCount > 0) searchInput.setCustomValidity('');
+      renderSelected();
+    };
+
+    const showMessage = (message) => {
+      results.replaceChildren();
+      results.hidden = true;
+      status.textContent = message;
+    };
+
+    const renderParticipants = (participants) => {
+      results.replaceChildren();
+
+      participants.forEach((participant) => {
+        const id = String(participant.id);
+        participantsById.set(id, participant);
+        const checkboxChecked = selectAll ? !excludedIds.has(id) : selectedIds.has(id);
+        const person = createPersonRow(participant, checkboxChecked, (checked) => {
+          if (selectAll) {
+            if (checked) excludedIds.delete(id);
+            else excludedIds.add(id);
+          } else if (checked) {
+            selectedIds.add(id);
+            selectedOrder = [id, ...selectedOrder.filter((selectedId) => selectedId !== id)];
+          } else {
+            selectedIds.delete(id);
+            selectedOrder = selectedOrder.filter((selectedId) => selectedId !== id);
+          }
+          updateSelection();
         });
-
-        selectAllBtn.textContent = allChecked ? 'Pilih Semua' : 'Batalkan Semua';
-        updateSelection();
+        results.appendChild(person);
       });
+
+      results.hidden = participants.length === 0;
+      status.textContent = participants.length
+        ? `${participants.length} hasil ditampilkan. Cari lagi untuk menemukan peserta lainnya.`
+        : 'Peserta tidak ditemukan.';
+      updateSelection();
+    };
+
+    const loadSelectedParticipants = async () => {
+      if (loadingSelected || selectAll || selectedIds.size === 0) {
+        renderSelected();
+        return;
+      }
+
+      const ids = selectedOrder
+        .filter((id) => selectedIds.has(id) && !participantsById.has(id))
+        .slice(0, selectedDisplayLimit);
+      if (ids.length === 0) {
+        renderSelected();
+        return;
+      }
+
+      loadingSelected = true;
+      renderSelected();
+      try {
+        const query = ids.map((id) => `ids[]=${encodeURIComponent(id)}`).join('&');
+        const response = await fetch(`${picker.dataset.selectedUrl}?${query}`, {
+          headers: { Accept: 'application/json' },
+        });
+        if (!response.ok) throw new Error(`Memuat peserta terpilih gagal (${response.status}).`);
+
+        const payload = await response.json();
+        if (!Array.isArray(payload.data)) throw new Error('Respons peserta terpilih tidak valid.');
+        payload.data.forEach((participant) => participantsById.set(String(participant.id), participant));
+        selectedLoadError = '';
+      } catch (error) {
+        selectedLoadError = error.message || 'Memuat peserta terpilih gagal.';
+      } finally {
+        loadingSelected = false;
+        renderSelected();
+      }
+    };
+
+    searchInput.addEventListener('input', () => {
+      const sequence = ++requestSequence;
+      const term = searchInput.value.trim();
+      clearTimeout(debounceTimer);
+
+      if (activeRequest) {
+        activeRequest.abort();
+        activeRequest = null;
+      }
+
+      if (term.length < 2) {
+        showMessage('Ketik minimal 2 karakter untuk mencari peserta.');
+        return;
+      }
+
+      showMessage('Mencari peserta...');
+      debounceTimer = setTimeout(async () => {
+        const controller = new AbortController();
+        activeRequest = controller;
+
+        try {
+          const response = await fetch(`${picker.dataset.searchUrl}?q=${encodeURIComponent(term)}`, {
+            headers: { Accept: 'application/json' },
+            signal: controller.signal,
+          });
+          if (!response.ok) throw new Error(`Pencarian peserta gagal (${response.status}).`);
+
+          const payload = await response.json();
+          if (sequence !== requestSequence || controller.signal.aborted) return;
+          if (!Array.isArray(payload.data)) throw new Error('Respons pencarian peserta tidak valid.');
+          renderParticipants(payload.data);
+        } catch (error) {
+          if (error.name === 'AbortError') return;
+          showMessage(error.message || 'Pencarian peserta gagal. Silakan coba lagi.');
+        }
+      }, 250);
+    });
+
+    selectAllButton.addEventListener('click', () => {
+      if (selectedCount() === totalCount) {
+        selectAll = false;
+        selectedIds.clear();
+        selectedOrder = [];
+        excludedIds.clear();
+      } else {
+        selectAll = true;
+        selectedIds.clear();
+        selectedOrder = [];
+        excludedIds.clear();
+      }
+      updateSelection();
+    });
+
+    selectedMore.addEventListener('click', () => {
+      selectedDisplayLimit += 20;
+      loadSelectedParticipants();
+    });
+
+    const modal = picker.closest('.modal');
+    if (modal) {
+      modal.addEventListener('show.bs.modal', loadSelectedParticipants);
+      const modalTrigger = document.querySelector(`[data-bs-target="#${modal.id}"]`);
+      modalTrigger?.addEventListener('click', loadSelectedParticipants);
+    } else {
+      loadSelectedParticipants();
     }
+
+    form.addEventListener('submit', (event) => {
+      if (selectedCount() < 1) {
+        event.preventDefault();
+        searchInput.setCustomValidity('Pilih setidaknya satu peserta penerima.');
+        searchInput.reportValidity();
+      }
+    });
 
     updateSelection();
   });
