@@ -46,25 +46,6 @@
 @endsection
 
 @section('content')
-<!-- Filter Section -->
-<div class="card">
-  <div class="card-header">
-    <span class="card-header text-muted">Filter Data</span>
-  </div>
-  <div class="card-body">
-    <div class="row">
-      <div class="col-3">
-        <input
-            id="timekeeper-schedule-name"
-            type="search"
-            placeholder="Ketik nama peserta..."
-            autocomplete="off"
-        >
-      </div>
-    </div>
-  </div>
-</div>
-
 <!-- Table data section -->
 <div class="table-card-custom">
   <div class="table-responsive">
@@ -150,16 +131,41 @@
                 <div class="modal-body">
                   <div class="row g-3">
                     <!-- Peserta -->
-                    <div class="col-md-12">
-                      <label for="peserta_id_{{ $j->id }}" class="form-label">Peserta*</label>
-                      <select class="form-control form-select-custom" id="peserta_id_{{ $j->id }}" name="peserta_id" required>
-                        <option value="" disabled {{ old('peserta_id', $j->peserta_id) ? '' : 'selected' }}>Pilih Peserta...</option>
-                        @foreach($peserta as $p)
-                          <option value="{{ $p->id }}" {{ old('peserta_id', $j->peserta_id) == $p->id ? 'selected' : '' }}>
-                            {{ $p->nama }} | {{ $p->nip }} | {{ $p->instansi }}
-                          </option>
-                        @endforeach
-                      </select>
+                    <div class="col-md-12" data-peserta-picker data-search-url="{{ route('admin.jadwal-cbt.peserta-search') }}">
+                      <label for="peserta-search-edit-{{ $j->id }}" class="form-label">Peserta*</label>
+                      <div class="recipient-picker-panel">
+                        <div class="recipient-search">
+                          <i class="bi bi-search" aria-hidden="true"></i>
+                          <input
+                            type="search"
+                            id="peserta-search-edit-{{ $j->id }}"
+                            data-peserta-search
+                            value="{{ $j->peserta ? $j->peserta->nama . ' | ' . $j->peserta->nip : '' }}"
+                            placeholder="Cari nama, NIP, atau email peserta..."
+                            autocomplete="off"
+                            aria-label="Cari nama, NIP, atau email peserta"
+                            aria-autocomplete="list"
+                            aria-controls="peserta-results-edit-{{ $j->id }}"
+                            aria-expanded="false">
+                          <input type="hidden" name="peserta_id" value="{{ $j->peserta?->id }}" data-peserta-value>
+                        </div>
+                        <div class="recipient-picker-toolbar">
+                          <span class="recipient-picker-count" data-peserta-status aria-live="polite">
+                            @if($j->peserta)
+                              Peserta dipilih: {{ $j->peserta->nama }} | {{ $j->peserta->nip }}
+                            @else
+                              Ketik minimal 2 karakter untuk mencari peserta.
+                            @endif
+                          </span>
+                        </div>
+                        <div
+                          class="recipient-list"
+                          id="peserta-results-edit-{{ $j->id }}"
+                          data-peserta-results
+                          role="listbox"
+                          aria-label="Hasil pencarian peserta"
+                          hidden></div>
+                      </div>
                     </div>
 
                     <!-- Jadwal Ujian -->
@@ -246,19 +252,7 @@
         @csrf 
         <div class="modal-body">
           <div class="row g-3">
-            <div class="col-md-12">
-              <label for="peserta" class="form-label">Peserta*</label>
-              <select class="form-control form-select-custom" 
-                id="peserta" 
-                name="peserta_id" 
-                required>
-                <option selected disabled>Pilih Peserta...</option>
-                @foreach($peserta as $p)
-                  <option value="{{ $p->id }}">{{ $p->nama }} | {{ $p->nip }} | {{ $p->instansi }}</option>
-                @endforeach
-              </select>
-            </div>
-
+            <!-- Jadwal Ujian -->
             <div class="col-md-12">
                 <label for="jadwalUjian" class="form-label">Jadwal Ujian</label>
                 
@@ -286,6 +280,7 @@
                 @endif
             </div>
 
+            <!-- Tanggal Pelaksanaan -->
             <div class="col-md-4">
               <label for="tanggal" class="form-label">Tanggal*</label>
               <input type="date" 
@@ -295,6 +290,7 @@
                 required>
             </div>
 
+            <!-- Waktu Mulai -->
             <div class="col-md-4">
               <label for="waktu_mulai" class="form-label">Waktu Mulai*</label>
               <input type="time" 
@@ -304,6 +300,7 @@
                 required> 
             </div>
 
+            <!-- Waktu Selesai -->
             <div class="col-md-4">
               <label for="waktu_selesai" class="form-label">Waktu Selesai*</label>
               <input type="time" 
@@ -312,7 +309,45 @@
                 name="waktu_selesai" 
                 required> 
             </div>
+            <!-- Peserta -->
+            <div class="col-md-12" data-peserta-picker data-search-url="{{ route('admin.jadwal-cbt.peserta-search') }}">
+              <label for="peserta-search-create" class="form-label">Peserta*</label>
+              <div class="recipient-picker-panel">
+                <div class="recipient-search">
+                  <i class="bi bi-search" aria-hidden="true"></i>
+                  <input
+                    type="search"
+                    id="peserta-search-create"
+                    data-peserta-search
+                    value="{{ $oldPeserta ? $oldPeserta->nama . ' | ' . $oldPeserta->nip : '' }}"
+                    placeholder="Cari nama, NIP, atau email peserta..."
+                    autocomplete="off"
+                    aria-label="Cari nama, NIP, atau email peserta"
+                    aria-autocomplete="list"
+                    aria-controls="peserta-results-create"
+                    aria-expanded="false">
+                  <input type="hidden" name="peserta_id" value="{{ $oldPeserta?->id }}" data-peserta-value>
+                </div>
+                <div class="recipient-picker-toolbar">
+                  <span class="recipient-picker-count" data-peserta-status aria-live="polite">
+                    @if($oldPeserta)
+                      Peserta dipilih: {{ $oldPeserta->nama }} | {{ $oldPeserta->nip }}
+                    @else
+                      Ketik minimal 2 karakter untuk mencari peserta.
+                    @endif
+                  </span>
+                </div>
+                <div
+                  class="recipient-list"
+                  id="peserta-results-create"
+                  data-peserta-results
+                  role="listbox"
+                  aria-label="Hasil pencarian peserta"
+                  hidden></div>
+              </div>
+            </div>
 
+            <!-- Keterangan -->
             <div class="col-md-12">
               <label for="keterangan" class="form-label">Keterangan</label>
               <textarea 
@@ -335,4 +370,142 @@
 <!-- END Modal Tambah Jadwal Ujian -->
 @endsection
 
+@section('scripts')
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('[data-peserta-picker]').forEach(function (picker) {
+      const searchInput = picker.querySelector('[data-peserta-search]');
+      const pesertaInput = picker.querySelector('[data-peserta-value]');
+      const status = picker.querySelector('[data-peserta-status]');
+      const results = picker.querySelector('[data-peserta-results]');
+      const form = picker.closest('form');
+      let debounceTimer;
+      let activeRequest;
+      let requestSequence = 0;
 
+      function showMessage(message) {
+        results.textContent = '';
+        const emptyMessage = document.createElement('p');
+        emptyMessage.className = 'recipient-list-empty';
+        emptyMessage.textContent = message;
+        results.appendChild(emptyMessage);
+        results.hidden = false;
+        searchInput.setAttribute('aria-expanded', 'true');
+      }
+
+      function renderPeserta(pesertaList, sequence) {
+        results.textContent = '';
+
+        pesertaList.forEach(function (peserta) {
+          const option = document.createElement('button');
+          option.type = 'button';
+          option.className = 'recipient-person recipient-person-option';
+          option.setAttribute('role', 'option');
+
+          const copy = document.createElement('span');
+          copy.className = 'recipient-person-copy';
+
+          const name = document.createElement('span');
+          name.className = 'recipient-person-name';
+          name.textContent = peserta.nama;
+
+          const details = document.createElement('span');
+          details.className = 'recipient-person-email';
+          details.textContent = `NIP. ${peserta.nip}${peserta.email ? ` · ${peserta.email}` : ''}`;
+
+          copy.append(name, details);
+          option.appendChild(copy);
+          option.addEventListener('click', function () {
+            if (sequence !== requestSequence) {
+              return;
+            }
+
+            pesertaInput.value = peserta.id;
+            searchInput.value = `${peserta.nama} | ${peserta.nip}`;
+            searchInput.setCustomValidity('');
+            status.textContent = `Peserta dipilih: ${peserta.nama} | ${peserta.nip}`;
+            results.hidden = true;
+            searchInput.setAttribute('aria-expanded', 'false');
+          });
+          results.appendChild(option);
+        });
+
+        results.hidden = pesertaList.length === 0;
+        searchInput.setAttribute('aria-expanded', pesertaList.length > 0 ? 'true' : 'false');
+        status.textContent = `${pesertaList.length} hasil ditampilkan. Pilih salah satu peserta.`;
+      }
+
+      searchInput.addEventListener('input', function () {
+        const sequence = ++requestSequence;
+        const term = searchInput.value.trim();
+        pesertaInput.value = '';
+        searchInput.setCustomValidity('');
+        clearTimeout(debounceTimer);
+        results.textContent = '';
+        results.hidden = true;
+        searchInput.setAttribute('aria-expanded', 'false');
+
+        if (activeRequest) {
+          activeRequest.abort();
+          activeRequest = null;
+        }
+
+        if (term.length < 2) {
+          status.textContent = 'Ketik minimal 2 karakter untuk mencari peserta.';
+          return;
+        }
+
+        status.textContent = 'Mencari peserta...';
+        debounceTimer = setTimeout(async function () {
+          const controller = new AbortController();
+          activeRequest = controller;
+
+          try {
+            const response = await fetch(`${picker.dataset.searchUrl}?q=${encodeURIComponent(term)}`, {
+              headers: { Accept: 'application/json' },
+              signal: controller.signal,
+            });
+
+            if (!response.ok) {
+              throw new Error(`Pencarian peserta gagal (${response.status}).`);
+            }
+
+            const payload = await response.json();
+            if (sequence !== requestSequence) {
+              return;
+            }
+
+            if (!Array.isArray(payload.data)) {
+              throw new Error('Respons pencarian peserta tidak valid.');
+            }
+
+            if (payload.data.length === 0) {
+              showMessage('Peserta tidak ditemukan.');
+              status.textContent = 'Tidak ada peserta yang cocok.';
+              return;
+            }
+
+            renderPeserta(payload.data, sequence);
+          } catch (error) {
+            if (error.name === 'AbortError' || sequence !== requestSequence) {
+              return;
+            }
+
+            console.error('Pencarian peserta gagal:', error);
+            showMessage('Pencarian gagal. Silakan coba lagi.');
+            status.textContent = 'Pencarian peserta gagal.';
+          }
+        }, 300);
+      });
+
+      form.addEventListener('submit', function (event) {
+        if (!pesertaInput.value) {
+          event.preventDefault();
+          searchInput.setCustomValidity('Pilih peserta dari hasil pencarian.');
+          searchInput.reportValidity();
+        }
+      });
+    });
+  });
+</script>
+@endsection

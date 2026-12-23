@@ -63,6 +63,7 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function(){
     Route::put('/bank-soal/{id}', [BankSoalController::class, 'update'])->name('banksoal.update');
     Route::delete('/bank-soal/{id}', [BankSoalController::class, 'destroy'])->name('banksoal.destroy');
     
+    Route::get('/jadwal-cbt/peserta-search', [JadwalCbtController::class, 'searchPeserta'])->name('jadwal-cbt.peserta-search');
     Route::get('/jadwal-cbt', [JadwalCbtController::class, 'index'])->name('jadwal-cbt.index');
     Route::post('/jadwal-cbt', [JadwalCbtController::class, 'store'])->name('jadwal-cbt.store');
     Route::put('/jadwal-cbt/{id}', [JadwalCbtController::class, 'update'])->name('jadwal-cbt.update');

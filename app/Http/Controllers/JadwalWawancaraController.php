@@ -5,33 +5,30 @@ namespace App\Http\Controllers;
 use App\Enums\StatusJadwalWawancaraEnum;
 use App\Enums\StatusPemberkasanEnum;
 use App\Enums\StatusUjianEnum;
+use App\Models\Peserta;
 use App\Repositories\JadwalUjianRepository;
 use App\Repositories\JadwalWawancaraRepository;
 use App\Repositories\PemberkasanRepository;
 use App\Repositories\PengujiRepository;
 use App\Repositories\TimekeeperRepository;
-use App\Repositories\PesertaRepository;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 
 class JadwalWawancaraController extends Controller
 {
     protected JadwalWawancaraRepository $jadwalWawancaraRepository;
-    protected PesertaRepository $pesertaRepository;
     protected PengujiRepository $pengujiRepository;
     protected JadwalUjianRepository $jadwalUjianRepository;
     protected PemberkasanRepository $pemberkasanRepository;
     protected TimekeeperRepository $timekeeperRepository;
 
     public function __construct(JadwalWawancaraRepository $jadwalWawancaraRepository,
-        PesertaRepository $pesertaRepository,
         PengujiRepository $pengujiRepository,
         JadwalUjianRepository $jadwalUjianRepository,
         PemberkasanRepository $pemberkasanRepository,
         TimekeeperRepository $timekeeperRepository)
     {
         $this->jadwalWawancaraRepository = $jadwalWawancaraRepository;
-        $this->pesertaRepository = $pesertaRepository;
         $this->pengujiRepository = $pengujiRepository;
         $this->jadwalUjianRepository = $jadwalUjianRepository;
         $this->pemberkasanRepository = $pemberkasanRepository;
@@ -54,13 +51,24 @@ class JadwalWawancaraController extends Controller
             ->sortBy('tanggal')
             ->values();
 
-        $peserta = $this->pesertaRepository->all();
-        $penguji = $this->pengujiRepository->all();
-        $timekeeper = $this->timekeeperRepository->all();
+        $oldPesertaId = old('peserta_id');
+        $oldPeserta = is_scalar($oldPesertaId) && $oldPesertaId !== ''
+            ? Peserta::query()->select('id', 'nama', 'nip', 'email')->find($oldPesertaId)
+            : null;
+        $penguji = $this->pengujiRepository->all([
+            'id',
+            'nama',
+            'nip',
+        ]);
+        $timekeeper = $this->timekeeperRepository->all([
+            'id',
+            'nama',
+            'nip',
+        ]);
 
         return view('/admin/jadwalWawancara', compact(
             'wawancara',
-            'peserta',
+            'oldPeserta',
             'penguji',
             'timekeeper',
             'activeJadwalUjian',

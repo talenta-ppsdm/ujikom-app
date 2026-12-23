@@ -3,35 +3,34 @@
 namespace App\Http\Controllers;
 
 use App\Enums\StatusJadwalCbtEnum;
+use App\Enums\RoleUserEnum;
 use App\Enums\TujuanUjianEnum;
 use App\Models\Cbt;
 use App\Models\JadwalCbt;
 use App\Models\JadwalUjian;
+use App\Models\Peserta;
 use App\Repositories\CbtRepository;
 use App\Repositories\JadwalCbtRepository;
 use App\Repositories\JadwalUjianRepository;
 use App\Repositories\PengujiRepository;
-use App\Repositories\PesertaRepository;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Str;
 
 class JadwalCbtController extends Controller
 {
     protected CbtRepository $cbtRepository;
-    protected PesertaRepository $pesertaRepository;
     protected PengujiRepository $pengujiRepository;
     protected JadwalUjianRepository $jadwalUjianRepository;
 
     public function  __construct(
         CbtRepository $cbtRepository,
-        PesertaRepository $pesertaRepository,
         PengujiRepository $pengujiRepository,
         JadwalUjianRepository $jadwalUjianRepository,
     )
     {
         $this->cbtRepository         = $cbtRepository;
-        $this->pesertaRepository     = $pesertaRepository;
         $this->pengujiRepository     = $pengujiRepository;
         $this->jadwalUjianRepository = $jadwalUjianRepository;
     }
@@ -39,7 +38,10 @@ class JadwalCbtController extends Controller
     public function index()
     {
         $jadwalCbt      = $this->cbtRepository->all();
-        $peserta        = $this->pesertaRepository->all();
+        $oldPesertaId   = old('peserta_id');
+        $oldPeserta     = is_scalar($oldPesertaId) && $oldPesertaId !== ''
+            ? Peserta::query()->select('id', 'nama', 'nip', 'email')->find($oldPesertaId)
+            : null;
         $tujuan         = TujuanUjianEnum::options();
         $listStatus     = Cbt::getStatusLabels();
 
@@ -48,11 +50,39 @@ class JadwalCbtController extends Controller
 
         return view('/admin/jadwalCbt', compact(
             'jadwalCbt', 
-            'peserta', 
+            'oldPeserta',
             'tujuan',
             'listStatus',
             'jadwalUjian'
         ));
+    }
+
+    public function searchPeserta(Request $request)
+    {
+        abort_unless($request->user()?->role === RoleUserEnum::ADMIN->value, 403);
+
+        $validated = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+        ]);
+        $term = trim($validated['q'] ?? '');
+
+        if (Str::length($term) < 2) {
+            return response()->json(['data' => []]);
+        }
+
+        $searchTerm = '%' . $term . '%';
+        $peserta = Peserta::query()
+            ->select('id', 'nama', 'nip', 'email')
+            ->where(function ($query) use ($searchTerm) {
+                $query->where('nama', 'like', $searchTerm)
+                    ->orWhere('nip', 'like', $searchTerm)
+                    ->orWhere('email', 'like', $searchTerm);
+            })
+            ->orderBy('nama')
+            ->limit(20)
+            ->get();
+
+        return response()->json(['data' => $peserta]);
     }
 
     public function store(Request $request)

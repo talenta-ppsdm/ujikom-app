@@ -244,17 +244,42 @@
         <div class="modal-body">
           <div class="row g-3">
             <!-- Peserta -->
-            <div class="col-md-12">
-              <label for="editPeserta-{{ $w->id }}" class="form-label">Peserta</label>
-              <select class="form-control form-select-custom" id="editPeserta-{{ $w->id }}" name="peserta_id" required>
-                <option disabled {{ old('peserta_id', $w->peserta_id) ? '' : 'selected' }}>Pilih Peserta...</option>
-                
-                @foreach($peserta as $p)
-                  <option value="{{$p->id}}" {{ old('peserta_id', $w->peserta_id) == $p->id ? 'selected' : '' }}>
-                    {{ $p->nama }} | {{ $p->nip }} | {{ ucwords($p->instansi) }}
-                  </option>
-                @endforeach
-                </select>
+            @php($selectedPeserta = $oldPeserta ?? $w->peserta)
+            <div class="col-md-12" data-peserta-picker data-search-url="{{ route('admin.jadwal-cbt.peserta-search') }}">
+              <label for="peserta-search-edit-{{ $w->id }}" class="form-label">Peserta*</label>
+              <div class="recipient-picker-panel">
+                <div class="recipient-search">
+                  <i class="bi bi-search" aria-hidden="true"></i>
+                  <input
+                    type="search"
+                    id="peserta-search-edit-{{ $w->id }}"
+                    data-peserta-search
+                    value="{{ $selectedPeserta ? $selectedPeserta->nama . ' | ' . $selectedPeserta->nip : '' }}"
+                    placeholder="Cari nama, NIP, atau email peserta..."
+                    autocomplete="off"
+                    aria-label="Cari nama, NIP, atau email peserta"
+                    aria-autocomplete="list"
+                    aria-controls="peserta-results-edit-{{ $w->id }}"
+                    aria-expanded="false">
+                  <input type="hidden" name="peserta_id" value="{{ $selectedPeserta?->id }}" data-peserta-value>
+                </div>
+                <div class="recipient-picker-toolbar">
+                  <span class="recipient-picker-count" data-peserta-status aria-live="polite">
+                    @if($selectedPeserta)
+                      Peserta dipilih: {{ $selectedPeserta->nama }} | {{ $selectedPeserta->nip }}
+                    @else
+                      Ketik minimal 2 karakter untuk mencari peserta.
+                    @endif
+                  </span>
+                </div>
+                <div
+                  class="recipient-list"
+                  id="peserta-results-edit-{{ $w->id }}"
+                  data-peserta-results
+                  role="listbox"
+                  aria-label="Hasil pencarian peserta"
+                  hidden></div>
+              </div>
             </div>
 
             <!-- Penguji -->
@@ -409,7 +434,7 @@
               <input type="time" class="form-control form-control-custom" id="mockJamSelesai" name="jam_selesai" required>
             </div>
 
-            <!-- metode -->
+            <!-- Metode -->
             <div class="col-md-6">
               <label for="mockMetode" class="form-label">Metode*</label>
               <select class="form-control form-select-custom" id="mockMetode" name="metode" required>
@@ -448,39 +473,43 @@
             </div>
 
             <!-- Peserta -->
-            <div class="col-md-12">
-              <label for="mockPesertaSearch" class="form-label">Peserta</label>
+            <div class="col-md-12" data-peserta-picker data-search-url="{{ route('admin.jadwal-cbt.peserta-search') }}">
+              <label for="peserta-search-create" class="form-label">Peserta*</label>
               <div class="recipient-picker-panel">
                 <div class="recipient-search">
                   <i class="bi bi-search" aria-hidden="true"></i>
                   <input
                     type="search"
-                    id="mockPesertaSearch"
+                    id="peserta-search-create"
+                    data-peserta-search
+                    value="{{ $oldPeserta ? $oldPeserta->nama . ' | ' . $oldPeserta->nip : '' }}"
                     placeholder="Cari nama, NIP, atau email peserta..."
                     autocomplete="off"
-                    aria-label="Cari nama, NIP, atau email peserta">
+                    aria-label="Cari nama, NIP, atau email peserta"
+                    aria-autocomplete="list"
+                    aria-controls="peserta-results-create"
+                    aria-expanded="false">
+                  <input type="hidden" name="peserta_id" value="{{ $oldPeserta?->id }}" data-peserta-value>
                 </div>
                 <div class="recipient-picker-toolbar">
-                  <span class="recipient-picker-count" aria-live="polite">
+                  <span class="recipient-picker-count" data-peserta-status aria-live="polite">
+                    @if($oldPeserta)
+                      Peserta dipilih: {{ $oldPeserta->nama }} | {{ $oldPeserta->nip }}
+                    @else
+                      Ketik minimal 2 karakter untuk mencari peserta.
+                    @endif
                   </span>
                 </div>
-                <div class="recipient-list" id="mockPesertaList">
-                  @forelse($peserta as $p)
-                    <label class="recipient-person" data-search="{{ strtolower($p->nama . ' ' . $p->nip . ' ' . $p->email) }}">
-                      <input type="radio" name="peserta_id" value="{{ $p->id }}" @checked(old('peserta_id') == $p->id)>
-                      <span class="recipient-person-copy">
-                        <span class="recipient-person-name">{{ $p->nama }}</span>
-                        <span class="recipient-person-email">NIP. {{ $p->nip }} · {{ $p->email }}</span>
-                      </span>
-                    </label>
-                  @empty
-                    <p class="recipient-list-empty">Belum ada data peserta.</p>
-                  @endforelse
-                  <p class="recipient-list-empty" id="mockPesertaNoResults" hidden>Peserta tidak ditemukan.</p>
-                </div>
+                <div
+                  class="recipient-list"
+                  id="peserta-results-create"
+                  data-peserta-results
+                  role="listbox"
+                  aria-label="Hasil pencarian peserta"
+                  hidden></div>
               </div>
-              <p class="recipient-validation-message" id="mockPesertaValidation" role="alert" hidden>Pilih satu peserta untuk melanjutkan.</p>
             </div>
+
           </div>
         </div>
         <div class="modal-footer">
@@ -498,12 +527,140 @@
 <script>
   document.addEventListener('DOMContentLoaded', function () {
     const dateFilter = document.getElementById('matrix-date-filter');
-    const mockForm = document.getElementById('tambahJadwalWawancaraForm');
-    const mockPesertaSearch = document.getElementById('mockPesertaSearch');
-    const mockPesertaList = document.getElementById('mockPesertaList');
-    const mockPesertaOptions = Array.from(mockPesertaList.querySelectorAll('.recipient-person'));
-    const mockPesertaNoResults = document.getElementById('mockPesertaNoResults');
-    const mockPesertaValidation = document.getElementById('mockPesertaValidation');
+
+    document.querySelectorAll('[data-peserta-picker]').forEach(function (picker) {
+      const searchInput = picker.querySelector('[data-peserta-search]');
+      const pesertaInput = picker.querySelector('[data-peserta-value]');
+      const status = picker.querySelector('[data-peserta-status]');
+      const results = picker.querySelector('[data-peserta-results]');
+      const form = picker.closest('form');
+      let debounceTimer;
+      let activeRequest;
+      let requestSequence = 0;
+
+      function showMessage(message) {
+        results.textContent = '';
+        const emptyMessage = document.createElement('p');
+        emptyMessage.className = 'recipient-list-empty';
+        emptyMessage.textContent = message;
+        results.appendChild(emptyMessage);
+        results.hidden = false;
+        searchInput.setAttribute('aria-expanded', 'true');
+      }
+
+      function renderPeserta(pesertaList, sequence) {
+        results.textContent = '';
+
+        pesertaList.forEach(function (peserta) {
+          const option = document.createElement('button');
+          option.type = 'button';
+          option.className = 'recipient-person recipient-person-option';
+          option.setAttribute('role', 'option');
+
+          const copy = document.createElement('span');
+          copy.className = 'recipient-person-copy';
+
+          const name = document.createElement('span');
+          name.className = 'recipient-person-name';
+          name.textContent = peserta.nama;
+
+          const details = document.createElement('span');
+          details.className = 'recipient-person-email';
+          details.textContent = `NIP. ${peserta.nip}${peserta.email ? ` · ${peserta.email}` : ''}`;
+
+          copy.append(name, details);
+          option.appendChild(copy);
+          option.addEventListener('click', function () {
+            if (sequence !== requestSequence) {
+              return;
+            }
+
+            pesertaInput.value = peserta.id;
+            searchInput.value = `${peserta.nama} | ${peserta.nip}`;
+            searchInput.setCustomValidity('');
+            status.textContent = `Peserta dipilih: ${peserta.nama} | ${peserta.nip}`;
+            results.hidden = true;
+            searchInput.setAttribute('aria-expanded', 'false');
+          });
+          results.appendChild(option);
+        });
+
+        results.hidden = pesertaList.length === 0;
+        searchInput.setAttribute('aria-expanded', pesertaList.length > 0 ? 'true' : 'false');
+        status.textContent = `${pesertaList.length} hasil ditampilkan. Pilih salah satu peserta.`;
+      }
+
+      searchInput.addEventListener('input', function () {
+        const sequence = ++requestSequence;
+        const term = searchInput.value.trim();
+        pesertaInput.value = '';
+        searchInput.setCustomValidity('');
+        clearTimeout(debounceTimer);
+        results.textContent = '';
+        results.hidden = true;
+        searchInput.setAttribute('aria-expanded', 'false');
+
+        if (activeRequest) {
+          activeRequest.abort();
+          activeRequest = null;
+        }
+
+        if (term.length < 2) {
+          status.textContent = 'Ketik minimal 2 karakter untuk mencari peserta.';
+          return;
+        }
+
+        status.textContent = 'Mencari peserta...';
+        debounceTimer = setTimeout(async function () {
+          const controller = new AbortController();
+          activeRequest = controller;
+
+          try {
+            const response = await fetch(`${picker.dataset.searchUrl}?q=${encodeURIComponent(term)}`, {
+              headers: { Accept: 'application/json' },
+              signal: controller.signal,
+            });
+
+            if (!response.ok) {
+              throw new Error(`Pencarian peserta gagal (${response.status}).`);
+            }
+
+            const payload = await response.json();
+            if (sequence !== requestSequence) {
+              return;
+            }
+
+            if (!Array.isArray(payload.data)) {
+              throw new Error('Respons pencarian peserta tidak valid.');
+            }
+
+            if (payload.data.length === 0) {
+              showMessage('Peserta tidak ditemukan.');
+              status.textContent = 'Tidak ada peserta yang cocok.';
+              return;
+            }
+
+            renderPeserta(payload.data, sequence);
+          } catch (error) {
+            if (error.name === 'AbortError' || sequence !== requestSequence) {
+              return;
+            }
+
+            console.error('Pencarian peserta gagal:', error);
+            showMessage('Pencarian gagal. Silakan coba lagi.');
+            status.textContent = 'Pencarian peserta gagal.';
+          }
+        }, 300);
+      });
+
+      form.addEventListener('submit', function (event) {
+        if (!pesertaInput.value) {
+          event.preventDefault();
+          searchInput.setCustomValidity('Pilih peserta dari hasil pencarian.');
+          searchInput.reportValidity();
+        }
+      });
+    });
 
     function filterSessions(date) {
       document.querySelectorAll('[data-session-date]').forEach(function (item) {
@@ -526,31 +683,6 @@
 
       dateFilter.value = chip.dataset.dateFilter;
       filterSessions(dateFilter.value);
-    });
-
-    mockPesertaSearch.addEventListener('input', function () {
-      const query = mockPesertaSearch.value.trim().toLocaleLowerCase('id');
-      let visibleCount = 0;
-      mockPesertaOptions.forEach(function (peserta) {
-        const matches = peserta.dataset.search.includes(query);
-        peserta.hidden = !matches;
-        visibleCount += matches ? 1 : 0;
-      });
-      mockPesertaNoResults.hidden = visibleCount > 0 || mockPesertaOptions.length === 0;
-    });
-
-    mockPesertaList.addEventListener('change', function (event) {
-      if (event.target.matches('input[name="peserta_id"]')) {
-        mockPesertaValidation.hidden = true;
-      }
-    });
-
-    mockForm.addEventListener('submit', function (event) {
-      const selectedPeserta = mockPesertaList.querySelector('input[name="peserta_id"]:checked');
-      if (!selectedPeserta) {
-        event.preventDefault();
-        mockPesertaValidation.hidden = false;
-      }
     });
 
     document.getElementById('list-tab').addEventListener('shown.bs.tab', function () {

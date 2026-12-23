@@ -55,7 +55,10 @@
               <div>
                 <div class="table-user-name">{{ $p->nama }}</div>
                 <div class="table-user-sub">{{ $p->nip }}</div>
-                <span class="badge-table primary">{{ $p->golongan }}</span>
+                @php $hasGolongan = filled($p?->golongan); @endphp
+                <span class="badge-table {{ $hasGolongan ? 'primary' : 'warning' }}">
+                    {{ $hasGolongan ? $p->golongan : 'Tidak ada data' }}
+                </span>
               </div>
             </div>
           </td>
